@@ -1,0 +1,517 @@
+# Development process
+
+## Overview
+
+This document explains how the Lotties app is developed: how we work, which choices we made and why,
+and the feedback we received. Read it when you want to know why the app works the way it does, why it
+differs from the Figma design or the requirements, or how a change reaches the app. Decisions are
+grouped by the five criteria of the project rubric. They are never rewritten: a changed decision gets a
+new entry, and the old one is marked as replaced. Dutch texts from the app are followed by an English
+translation in parentheses.
+
+Related documents: [requirements.md](requirements.md) (what the client asked for),
+[api-contract.md](api-contract.md) (the data design), [AGENTS.md](../AGENTS.md) (the rules for the
+coding agent) and the
+[Figma design](https://www.figma.com/design/S4MGs55TP5ueydPZy7Aa4D/-LOCAL--Underwear-Innovations-B.V.).
+
+| Decision | In one sentence | Status |
+|---|---|---|
+| [1. MVP scope](#decision-1-mvp-scope) | The MVP covers consent-first onboarding, Home and withdrawing consent. | In effect |
+| [2. Accounts](#decision-2-accounts) | The MVP has no login; accounts come later through the backend's Keycloak. | In effect |
+| [3. Estimates](#decision-3-estimates) | The backend's prediction service will calculate the estimates from the onboarding answers; until then a simple calendar method stands in. | In effect |
+| [4. Requirements over design](#decision-4-requirements-over-design) | Where the design and the requirements disagree, the requirement wins. | In effect |
+| [5. Dates](#decision-5-dates) | Upcoming events are shown as a day, never as a countdown. | In effect |
+| [6. Skipping](#decision-6-skipping) | Every onboarding step can be skipped, and "Overslaan" (Skip) on a question ends the questions. | In effect |
+| [7. Multi-choice questions](#decision-7-multi-choice-questions) | Questions 4 and 5 accept several answers. | In effect |
+| [8. Ongoing period](#decision-8-ongoing-period) | Someone still on their period picks the day they expect it to end. | In effect |
+| [9. Language](#decision-9-language) | All text comes from one translation file, with only Dutch for now. | In effect |
+| [10. Accessibility](#decision-10-accessibility) | Accessibility is built into every screen from the start, following WCAG 2.2. | In effect |
+| [11. Stack](#decision-11-stack) | Expo, React Native and TypeScript from the course starter, with Expo Router, Jest and React Native Testing Library. | In effect |
+| [12. App layers](#decision-12-app-layers) | Routes, screens, components, services, logic, texts and theme each have their own folder under `src/`. | In effect |
+| [13. Design system](#decision-13-design-system) | Colours, fonts, components and icons in the code follow the Figma library. | In effect |
+| [14. Data storage](#decision-14-data-storage) | Health data stays on the phone, encrypted with SecureStore. | In effect |
+| [15. Consent](#decision-15-consent) | Consent is saved as a history and can be withdrawn at any time, which deletes the cycle data. | In effect |
+| [16. Backend](#decision-16-backend) | The app builds against its own API contract until the existing backend's specs are available. | In effect |
+| [17. Testing](#decision-17-testing) | Unit and component tests run on every pull request; end-to-end tests follow. | In effect |
+| [18. Repository rules](#decision-18-repository-rules) | `main` only changes through checked pull requests, adapted to a one-person team. | In effect |
+| [19. AI agent](#decision-19-ai-agent) | Claude Code follows written rules and asks before installing, pushing or merging. | In effect |
+| [20. Feedback](#decision-20-feedback) | The teacher reviews new work every other week with a simple verdict: approved or needs refinement. | In effect |
+
+## How we work
+
+### Planning
+
+- The backlog lives on a GitHub Project board linked to the repository, with four columns: To do,
+In progress, Review and Done.
+- Every screen and feature is an issue with acceptance criteria. Issues for the MVP sit in the MVP
+milestone.
+
+### From issue to `main`
+
+1. Work starts from an issue, on a branch named `feature/<issue>-<short-name>` or
+
+   `bugfix/<issue>-<short-name>`, made from an up-to-date `main`.
+2. When Claude Code builds it, it first posts its plan as a comment on the issue and waits for a go.
+3. The work ends in a pull request with a title in the Conventional Commits format (for example
+
+   `feat: add consent screen`), `Closes #<issue>`, and the pull request template's checklist filled in.
+4. CI runs lint, the type check and all tests on the pull request.
+5. After a self-review against the checklist, the pull request is squash-merged and its branch deleted.
+
+   Merging closes the issue and moves it to Done.
+
+### Enforced automatically
+
+| Rule | Enforced by |
+|---|---|
+| `main` only changes through pull requests | Branch protection |
+| Lint, type check and tests pass before merging | CI (GitHub Actions), as a required check |
+| The branch includes the latest `main` before merging | Branch protection |
+| Review comments are resolved before merging | Branch protection |
+| Nobody can bypass these rules, admins included | Branch protection |
+| One commit per pull request; branches are deleted after merging | Repository settings |
+| No secrets in pushes | Secret scanning with push protection |
+| Vulnerable or malicious packages are flagged | Dependabot alerts and malware alerts |
+| Code is scanned for security problems | CodeQL, on every pull request and weekly |
+
+### Definition of done
+
+A change is done when lint, the type check and the tests pass, it works on a real phone (in Expo Go),
+its acceptance criteria are met, the pull request checklist is ticked, and any new choice is recorded
+under [Decisions](#decisions).
+
+### Working with Claude Code
+
+The code is written with Claude Code as a coding agent. Manol writes each issue's specification,
+approves the agent's plan, reviews every line and merges only what he can explain. Review is never
+handed to an AI. Every correction becomes a rule in `AGENTS.md`, in the same pull request
+([Decision 19](#decision-19-ai-agent)).
+
+### Feedback rhythm
+
+New work is shown to the teacher at least every other week ([Decision 20](#decision-20-feedback)). The
+verdicts are recorded under [Feedback](#feedback).
+
+## Decisions
+
+### Completeness: what we build
+
+#### Decision 1: MVP scope
+
+- **Decision:** the MVP is the consent-first onboarding with Home, plus withdrawing consent.
+  - Welcome leads to consent, which links to the privacy statement.
+  - Yes: intro → last period → questions 1–5 → onboarding complete → Home with estimates.
+  - No: Home without estimates. Its "Toestemming geven" (Give consent) button leads back to consent.
+  - A bottom navigation with Home and Profiel (Profile), a simple Profile with links to Privacy and
+  "Over Lotties" (About Lotties), and the Privacy screen with "Toestemming intrekken"
+  (Withdraw consent).
+  - Home shows a greeting by time of day (no name yet), the week strip (tapping a day updates the line
+  under it), the circle with the next event, and the Cyclusdag (Cycle day) and Ovulatie (Ovulation)
+  cards.
+  - Reopening the app goes straight to Home, with everything entered kept.
+  - Not in the MVP: accounts, logging, the calendar and history, the settings rows on Profile,
+  notifications, the blog, PDF export, product recommendations (with the tips switch on Privacy), and
+  the Logs and Toevoegen (Add) cards on Home.
+- **Why:** an MVP is the one flow the app is about, working end to end with real data.
+Consent-first onboarding is the entry to everything else and produces the estimates. Withdrawing is
+included because the consent screen promises it ("Intrekken kan via Profiel › Privacy" — You can
+withdraw via Profile › Privacy), and the GDPR requires withdrawing to be as easy as giving consent.
+- **Instead of:** starting with daily logging, the other core flow, which needs the onboarding first;
+and leaving withdrawal for later, which would break the consent screen's promise.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004),
+[F-006 Home screen data](requirements.md#f-006), [NF-003 Onboarding](requirements.md#nf-003);
+GDPR article 7(3); the Figma sections "2 Onboarding" and "3 Home" and the Profile and Privacy
+screens.
+- **Affects:** the MVP milestone on the board and the screens listed above.
+- **Status:** In effect
+
+#### Decision 2: Accounts
+
+- **Decision:** the MVP has no login. "Begin nu" (Start now) on Welcome leads straight to consent
+instead of to sign-up. Accounts come later through the existing backend, which uses Keycloak for
+login, registration and password reset ([API contract](api-contract.md#authentication)).
+- **Why:** a real login needs a running backend. A login screen without one would only look right,
+and the MVP should only contain screens that really work.
+- **Instead of:** a login screen without a backend.
+- **Based on:** [F-001 Mandatory account](requirements.md#f-001), [F-002 Login](requirements.md#f-002),
+[F-003 Registration](requirements.md#f-003); the API contract.
+- **Affects:** Welcome; Profile and the Home greeting show no name.
+- **Status:** In effect
+- **Revisit when:** the backend and Keycloak are reachable again.
+
+#### Decision 3: Estimates
+
+- **Decision:** the estimates will come from the backend's prediction service, which, according to last
+year's backend group, uses medical algorithms based on the onboarding answers. Until it is available,
+the app calculates on the phone with the calendar method, behind the same function:
+  - cycle length: 28 days, because onboarding does not ask for it; if the last period started more than
+  28 days ago, cycles are projected forward from it;
+  - period length: from the days picked on the last-period screen;
+  - next period: the last period's start plus the cycle length;
+  - ovulation: 14 days before the next period;
+  - fertile window: the 5 days before ovulation plus the ovulation day.
+
+  The onboarding answers are saved now, so they can be sent to the backend. Once they feed the
+  calculation, the app tells the user when skipped answers make the estimates less accurate.
+- **Why:** calculating with the answers needs medical sources, and the backend group already built
+that. The calendar method is simple, explainable and easy to test, and the screens do not change when
+the real calculation takes over. Everything is shown as an estimate: "geen medisch advies en geen
+anticonceptie" (no medical advice and no contraception), as the privacy statement says.
+- **Instead of:** saving the answers without using them, or only adding a note on Home when an estimate
+is less certain. Both leave the answers out of the calculation.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004),
+[F-006 Home screen data](requirements.md#f-006); the privacy statement; the
+[API contract](api-contract.md) (`Estimate` and the `prediction` service).
+- **Affects:** `src/domain` (the calculation), `GET /api/estimates`, Home.
+- **Status:** In effect
+- **Revisit when:** the prediction service's specs are available: which answers it uses, and in what
+format.
+
+### User experience: how it looks and reads
+
+#### Decision 4: Requirements over design
+
+- **Decision:** where the Figma design and the requirements disagree, the requirement wins.
+  - Dates are shown as a day, never as a countdown ([Decision 5](#decision-5-dates)), so the design's
+  "Menstruatie over 4 dagen" (Period in 4 days) and "Over 17 dagen" (In 17 days) change.
+  - Logging uses exactly the client's symptom and mood lists, instead of the five example options in
+  the design's logging screens. Question 4 in onboarding keeps its own wording, because it asks about
+  usual complaints, not about logging.
+- **Why:** the requirements list is the client-confirmed scope, and the design shows how to present it.
+The rubric asks that the app "adheres to or improves upon" the design.
+- **Instead of:** following the design literally, which would break client-confirmed requirements.
+- **Based on:** [F-020 Upcoming event dates](requirements.md#f-020),
+[F-021 Symptom options](requirements.md#f-021), [F-022 Mood options](requirements.md#f-022); the
+rubric's user experience criterion.
+- **Affects:** Home (the circle, the line under the week strip and the Ovulatie card) and, later, the
+logging screens.
+- **Status:** In effect
+
+#### Decision 5: Dates
+
+- **Decision:** upcoming events are shown as the day they happen, worded like this (examples on Monday
+16 November):
+
+| The event is… | Dutch | English |
+|---|---|---|
+| today | Je menstruatie begint vandaag | Your period starts today |
+| tomorrow | Je menstruatie begint morgen | Your period starts tomorrow |
+| 2–6 days away | Je menstruatie begint op vrijdag | Your period starts on Friday |
+| 7 or more days away | Je menstruatie begint op maandag 23 november | Your period starts on Monday 23 November |
+
+  On Home this means:
+
+- the circle reads "Je volgende menstruatie" (Your next period) or "Einde van je menstruatie" (End of
+your period), with the day below it, on two lines when a date is included ("maandag" / "23 november");
+- the line under the week strip reads, for example, "Vandaag · volgende: menstruatie op vrijdag"
+(Today · next: period on Friday);
+- the Ovulatie card uses full words when they fit, and the short form "ma 23 nov" (Mon 23 Nov) only
+when the full words would need more than two lines, for example with large text. Screen readers
+always hear the full words, and dates are never shrunk or cut off.
+- **Why:** F-020 rules out countdowns. Adding the month avoids confusion when the date falls in the next
+month. The short form keeps every piece of information at the user's chosen text size, which
+shrinking or cutting off the text would not.
+- **Instead of:** shrinking the date to fit, or cutting it off with "…".
+- **Based on:** [F-020 Upcoming event dates](requirements.md#f-020) and
+[F-016 Period widget](requirements.md#f-016), both updated to say this; WCAG 2.2 success criterion
+1.4.4 (Resize text); the Home designs.
+- **Affects:** `src/domain` (the date wording), Home and, later, the period widget.
+- **Status:** In effect
+
+#### Decision 6: Skipping
+
+- **Decision:** every onboarding step can be skipped, and the app keeps working with what the user gave.
+  - "Overslaan" (Skip) on the intro skips all questions and goes to "Onboarding complete".
+  - "Ik weet het niet zeker" (I'm not sure) on the last-period screen skips the period and continues to
+  the questions.
+  - "Overslaan" (Skip) on a question ends the questions and goes to "Onboarding complete", as in the
+  prototype. Questions left unanswered are saved as skipped.
+  - Without a last period, Home shows "Onbekend" (Unknown) with a button to enter it.
+  - The intro text changes from "Je kunt elke vraag overslaan" (You can skip any question) to "Je kunt
+  de vragen op elk moment overslaan" (You can skip the questions at any moment).
+- **Why:** F-004 lets the user skip steps without the app blocking them. Ending the questions in one tap
+is the fastest way to start, as the prototype shows. The intro text changes so that it promises
+exactly what the app does.
+- **Instead of:** skipping only the current question, which keeps more answers but takes up to five taps
+to finish.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004),
+[NF-003 Onboarding](requirements.md#nf-003); the navigation in the Figma prototype.
+- **Affects:** the onboarding screens (the intro text in Figma too), Home's "Onbekend" state, and
+`OnboardingAnswers` in the API contract.
+- **Status:** In effect
+
+#### Decision 7: Multi-choice questions
+
+- **Decision:** question 4 (usual complaints) and question 5 (conditions) accept several answers, as the
+design shows with chips and checkboxes. "Geen van deze" and "Nee, geen van deze" (None of these, No,
+none of these) cannot be combined with other answers: picking one clears the others, and picking
+another answer clears it. "Volgende" (Next) stays disabled until an answer is picked, as on questions
+1 to 3, although the design shows it enabled: an empty answer isn't valid, and "Overslaan" (Skip) is
+the way to go on without answering.
+- **Why:** someone can have more than one complaint or condition, for example PCOS and a thyroid
+problem.
+- **Instead of:** a single answer for question 5, which would force a possibly wrong choice.
+- **Based on:** the Figma screens "Q4 Period symptoms" and "Q5 Conditions"; the validation rules in the
+[API contract](api-contract.md#validation-rules-400-validation_failed).
+- **Affects:** the question screens; `usualComplaints` and `conditions` in the API contract.
+- **Status:** In effect
+
+#### Decision 8: Ongoing period
+
+- **Decision:** someone whose period has not ended yet picks the first day and the day they expect it to
+end. The first day cannot be after today; the last day can, but never more than 14 days after the
+first. The screen stays as designed: "Verder" (Continue) works once both days are picked.
+- **Why:** the design only continues once a first and a last day are picked ("Tik nu op de laatste dag"
+— Now tap the last day). Without this, someone on their period could only pick today as the last day,
+and Home would wrongly say it ends today.
+- **Instead of:** continuing with only a first day and assuming a period length, which changes the
+design and adds a guess.
+- **Based on:** the Figma "Last period" screens; the validation rules in the
+[API contract](api-contract.md#validation-rules-400-validation_failed).
+- **Affects:** the last-period screen, `Period.endDate`, and Home's "in period" state.
+- **Status:** In effect
+
+#### Decision 9: Language
+
+- **Decision:** every text users see comes from one translation file in `src/i18n`. Only Dutch is filled
+in.
+- **Why:** Dutch is required and English is a "could". Keeping text out of the screens makes English a
+later addition instead of a rewrite, and keeps the client's exact wording in one place.
+- **Instead of:** Dutch text written directly into the screens.
+- **Based on:** [NF-001 Language #1](requirements.md#nf-001), [NF-005 Language #3](requirements.md#nf-005),
+[F-021 Symptom options](requirements.md#f-021), [F-022 Mood options](requirements.md#f-022).
+- **Affects:** every screen; `src/i18n`.
+- **Status:** In effect
+- **Revisit when:** English is added.
+
+#### Decision 10: Accessibility
+
+- **Decision:** accessibility is built into every screen from the start.
+  - All text has a contrast of at least 4.5:1. Checked in Figma: all 753 texts in the 27 MVP screens
+  pass, and the lowest is 4.62.
+  - Text follows the phone's text size, and layouts make room for it, as the design's large-text version
+  of the intro shows. Text size is never fixed.
+  - Every control has a role, an accessible name and a `testID`.
+  - Touch targets are at least 44 × 44 points. Small text links get a larger touch area without
+  changing how they look.
+  - Meaning is never carried by colour alone: the calendar legend gives every meaning its own shape.
+  - The MVP has no animations. Later ones follow the phone's reduce-motion setting.
+  - Screen readers always hear full words, for example full dates ([Decision 5](#decision-5-dates)).
+- **Why:** the app is graded against WCAG 2.2 and an accessibility checklist in Frontend Development 2,
+and fixing accessibility afterwards costs far more than building it in. The design already plans for
+it on Profile: "Tekstgrootte: Volgt de tekstgrootte van je telefoon" (Text size: follows your phone's
+text size), "Minder beweging" (Reduced motion) and "Kleuren én symbolen" (Colours and symbols).
+- **Instead of:** adding accessibility after the screens are built.
+- **Based on:** WCAG 2.2 success criteria 1.4.1 (Use of colour), 1.4.3 (Contrast), 1.4.4 (Resize text),
+2.5.8 (Target size) and 4.1.2 (Name, role, value); the Frontend Development 2 rubric;
+[NF-002 Language #2](requirements.md#nf-002).
+- **Affects:** every screen and component, and the component tests ([Decision 17](#decision-17-testing)).
+- **Status:** In effect
+
+### Code quality: how it's built
+
+#### Decision 11: Stack
+
+- **Decision:** the app uses the course's starter: Expo SDK 58 with React Native 0.88, React 19 and
+TypeScript in strict mode. Navigation uses Expo Router, as the course's `AGENTS.md` prescribes. Code is
+checked with ESLint (Expo's React Native configuration) and TypeScript, and tested with Jest and React
+Native Testing Library. Packages are only added with `npx expo install`, which picks versions that
+match the Expo SDK.
+- **Why:** the rubric grades the React Native ESLint checks. The starter comes with lint, type check and
+tests that CI already runs. Expo runs the app on a real phone through Expo Go and builds test versions
+with EAS, and strict TypeScript catches mistakes before the code runs.
+- **Instead of:** bare React Native, which needs native project setup and has no Expo Go, or a framework
+outside the course.
+- **Based on:** the rubric's code quality criterion; the study guide ("substantiated use of
+frameworks"); the starter repository `ahrnuld/cicd-starter`.
+- **Affects:** `package.json`, `app.json`, `eslint.config.js`, `tsconfig.json`.
+- **Status:** In effect
+
+#### Decision 12: App layers
+
+- **Decision:** the app stays at the root of the repository, as in the starter, with each kind of code
+in its own folder under `src/`:
+
+| Folder | Holds |
+|---|---|
+| `src/app/` | Expo Router routes only |
+| `src/screens/` | one component per screen; data and actions come in through props |
+| `src/components/` | reusable parts, one per Figma component |
+| `src/services/` | the API contract: one function per endpoint, using SecureStore now and the backend later |
+| `src/domain/` | logic without screens: estimates, date wording, validation |
+| `src/i18n/` | all texts |
+| `src/theme/` | colours, fonts and spacing from Figma |
+
+- **Why:** the starter's CI workflow, setup script and README all expect the app at the root. A
+separate `app/` folder only makes sense next to a `backend/` folder in the same repository, and this
+project's backend is a separate system ([Decision 16](#decision-16-backend)). Separate layers
+let screens be tested without navigation and logic without screens, and let the backend be swapped in
+without touching either.
+- **Instead of:** a separate `app/` folder, or screens that read and write storage directly.
+- **Based on:** the starter repository; the rubric's code quality criterion ("maintainable, readable
+and scalable").
+- **Affects:** the whole codebase and `AGENTS.md`.
+- **Status:** In effect
+
+#### Decision 13: Design system
+
+- **Decision:** the code follows the Figma library.
+  - Colours, fonts and text styles come from the Figma variables and styles, and are stored once in
+  `src/theme`. Headings use Roboto, other text Open Sans.
+  - Each Figma component used on the screens becomes one reusable component with the same name, for
+  example `Button`, `AnswerOption` and `PeriodCountdown`.
+  - Icons are the Tabler Icons the design uses (MIT licence, credited in the repository) and the custom
+  Lotties icons from the Figma file.
+- **Why:** one source for every colour and component keeps the screens consistent with the design and
+makes changes cheap. Matching names make it easy to trace code back to the design. Crediting the icon
+licence keeps the app within its terms.
+- **Instead of:** colours written into the screens and one-off components per screen.
+- **Based on:** the Figma Components page, variables and text styles; the Tabler Icons licence (MIT);
+the rubric's user experience and code quality criteria.
+- **Affects:** `src/theme`, `src/components`, and the licence credits in the repository.
+- **Status:** In effect
+
+#### Decision 14: Data storage
+
+- **Decision:** consent, answers and periods are stored on the phone with SecureStore
+(`expo-secure-store`), behind `src/services`. Health data never goes into AsyncStorage or into logs.
+- **Why:** cycle and health data is special-category data under the GDPR. SecureStore encrypts it with
+the phone's Keychain (iOS) or Keystore (Android); AsyncStorage would keep it unencrypted.
+- **Instead of:** AsyncStorage.
+- **Based on:** GDPR article 9; OWASP MASVS (MASVS-STORAGE).
+- **Affects:** `src/services` and the security compliance report.
+- **Status:** In effect
+- **Revisit when:** logging is built. SecureStore is meant for small values, and a growing log needs
+another form of encrypted storage.
+
+#### Decision 15: Consent
+
+- **Decision:**
+  - consent is asked before any health data is used, and every yes or no is saved as a new record with
+  the privacy statement's version (1.0);
+  - without a current yes, health data cannot be read or saved, and Home shows no estimates;
+  - "Toestemming intrekken" (Withdraw consent) on the Privacy screen saves a no, deletes the answers and
+  periods straight away (the privacy statement promises within 30 days), and switches Home to its
+  no-estimates state;
+  - consent for tips and product recommendations is a separate choice, added together with product
+  recommendations.
+- **Why:** the GDPR requires explicit consent for health data, and proof of when and for what it was
+given; a history of records provides that proof. Withdrawing must be as easy as giving consent.
+- **Instead of:** a single yes/no setting, which cannot show when consent was given or for which version
+of the privacy statement.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004); GDPR articles 7 and 9(2)(a);
+the privacy statement; the Figma screens "Onboarding - Consent" and "Privacy"; the
+[API contract](api-contract.md#consent-rules).
+- **Affects:** the consent, Home and Privacy screens, and `src/services`.
+- **Status:** In effect
+- **Revisit when:** product recommendations are built ([F-012](requirements.md#f-012)).
+
+#### Decision 16: Backend
+
+- **Decision:** the app builds against its own [API contract](api-contract.md) until the existing
+backend's specs are available. All data goes through `src/services`, which stores it on the phone for
+now.
+- **Why:** a backend for Lotties exists: last year's backend group built six services, with Keycloak for
+login. Its documentation is offline, so the app cannot be built against it yet. The course asks for a
+system that "ties in with existing systems", so the aim is to connect to it, and the service layer
+makes that possible later without changing the screens.
+- **Instead of:** waiting for the backend, which would block the MVP, or building a new backend, which
+would duplicate the existing one.
+- **Based on:** the competence described in the study guide; the [API contract](api-contract.md#status).
+- **Affects:** `src/services` and the API contract.
+- **Status:** In effect
+- **Revisit when:** the backend lecturer shares the services' specs. Needed: the OpenAPI files or the
+backend repository; whether the services and Keycloak can run again; which onboarding answers the
+prediction service uses, and in what format; and the app's redirect address added to Keycloak.
+
+### Testing: how we test
+
+#### Decision 17: Testing
+
+- **Decision:**
+  - unit tests (Jest) cover all logic in `src/domain`, including the edge cases: today, tomorrow,
+  exactly seven days ahead, a last period more than 28 days ago, a period that is still going on, and
+  skipped answers;
+  - component tests (React Native Testing Library) cover each screen's main behaviour, finding elements
+  by role and label, the way a user does;
+  - CI runs all tests on every pull request and every push to `main`, and a pull request cannot merge
+  while they fail;
+  - end-to-end tests follow, covering at least the consent-first onboarding, with Playwright on the web
+  build in CI or Maestro on Android.
+- **Why:** the rubric asks for tests that run automatically after commits to a specified branch, and
+prefers both unit and end-to-end tests. Many fast unit tests, fewer component tests and a few
+end-to-end tests follow the testing pyramid. Finding elements by role also checks
+accessibility: if a test cannot find a button, a screen reader cannot either.
+- **Instead of:** only end-to-end tests or manual checks, which are slower, less reliable and not run on
+every change.
+- **Based on:** the rubric's testing criterion; the study guide (regression, integration and system
+tests).
+- **Affects:** `__tests__/` and `.github/workflows/ci.yml`.
+- **Status:** In effect
+- **Revisit when:** the first end-to-end test is added, which settles Playwright or Maestro.
+
+### Development process: how we work
+
+#### Decision 18: Repository rules
+
+- **Decision:** the repository is set up as described under
+[Enforced automatically](#enforced-automatically), with two choices for a one-person team:
+  - no required approvals: every pull request is self-reviewed against the checklist in the pull request
+  template;
+  - Dependabot alerts are on, but its automatic update pull requests are off; vulnerable packages are
+  fixed with `npx expo install --fix`.
+
+  Pull request titles follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`,
+  `refactor:`, `chore:`) and become the commit message on `main`.
+- **Why:** GitHub does not let you approve your own pull request, so a required approval would block
+every merge. Dependabot does not know which versions Expo SDK 58 supports and can move a package past
+them. Squash merges with clear titles keep the history of `main` readable.
+- **Instead of:** required approvals, and Dependabot's automatic update pull requests.
+- **Based on:** the rubric's development process criterion; the package versions the Expo SDK
+supports.
+- **Affects:** the GitHub repository settings and the pull request template.
+- **Status:** In effect
+
+#### Decision 19: AI agent
+
+- **Decision:**
+  - Claude Code follows the project rules in `AGENTS.md`: commands, workflow, design, data, security and
+  test rules, and a "never" list.
+  - `.claude/settings.json` lets it run lint, the type check and tests on its own. Installing packages,
+  pushing and merging always ask first, and `.env` files cannot be read.
+  - It posts a plan on the issue before building. When a task involves a choice that is not recorded in
+  this document, it proposes a new decision in that plan.
+  - Every correction becomes a rule in `AGENTS.md`, added in the same pull request.
+  - Review stays with the developer: Manol reviews every pull request himself, never an AI.
+- **Why:** AI writes the code; the developer is accountable for it. The agent works with the developer's
+own permissions, so written rules, tests and these limits decide the quality and safety of what it
+builds. At the assessment, every line must be explainable.
+- **Instead of:** letting the agent run everything without asking, or letting an AI do the review.
+- **Based on:** the `AGENTS.md` that comes with the course starter.
+- **Affects:** `AGENTS.md` and `.claude/settings.json`.
+- **Status:** In effect
+
+#### Decision 20: Feedback
+
+- **Decision:** feedback comes from the teacher; the client is not involved in this retake. New work is
+shown at the course's review moments, at least every other week. The teacher gives each item one
+verdict: approved, or needs refinement with a short note. Items that need refinement become issues on
+the board and are shown again once done. Until the teacher responds, an item is awaiting feedback.
+Every review is recorded under [Feedback](#feedback).
+- **Why:** the rubric asks that teachers and clients get the chance to give feedback on new work at
+least every other week. A single verdict per item keeps the review short enough for a teacher to do,
+and every outcome leads to a visible next step.
+- **Instead of:** a detailed review of every requirement and decision, which is more than a teacher can
+follow, or promising client feedback that cannot happen.
+- **Based on:** the rubric's development process criterion; the review weeks in the study guide.
+- **Affects:** the board and the Feedback section.
+- **Status:** In effect
+
+## Feedback
+
+Feedback from the teacher on new work ([Decision 20](#decision-20-feedback)). Each item gets one
+verdict: **Approved**, **Needs refinement** or **Awaiting feedback**.
+
+| Date | Shown | Verdict | Note | Follow-up |
+|---|---|---|---|---|
+| — | — | Awaiting feedback | No feedback received yet. | — |
