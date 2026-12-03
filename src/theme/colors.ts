@@ -16,6 +16,14 @@ const text = {
   onCta1: '#002b34',
 };
 
+const primary = {
+  white: '#ffffff',
+  black: '#000000',
+  main: '#06424c',
+  error: '#ff3b30',
+  highlight: '#ecb27c',
+};
+
 export const colors = {
   layout: {
     container: '#e7f1f7',
@@ -25,13 +33,7 @@ export const colors = {
     divider: '#cfcfcf',
   },
   text,
-  primary: {
-    white: '#ffffff',
-    black: '#000000',
-    main: '#06424c',
-    error: '#ff3b30',
-    highlight: '#ecb27c',
-  },
+  primary,
   callToAction: {
     cta1: '#fe695d',
     cta2: '#01434c',
@@ -50,6 +52,12 @@ export const colors = {
   state: {
     pressed: '#0000000d', // black at 5%
     pressedOnDark: '#ffffff1a', // white at 10%
+  },
+  // The fills of Figma's "Lotties logo" component. They aren't Figma variables, but they're kept here
+  // so that every colour still comes from the theme.
+  logo: {
+    black: '#1d1d1b',
+    white: primary.white,
   },
 };
 

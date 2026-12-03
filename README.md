@@ -66,3 +66,6 @@ pull request ([Decision 19](docs/development-process.md#decision-19-ai-agent)). 
   [Open Sans](https://fonts.google.com/specimen/Open+Sans) by Steve Matteson, both under the
   [SIL Open Font License 1.1](https://openfontlicense.org). The app loads them through
   [@expo-google-fonts](https://github.com/expo/google-fonts).
+- Icons: [Tabler Icons](https://tabler.io/icons) by Paweł Kuna, under the
+  [MIT License](https://github.com/tabler/tabler-icons/blob/main/LICENSE). The licence text is also at the
+  top of `src/components/iconPaths.ts`, where the icons' paths are.
