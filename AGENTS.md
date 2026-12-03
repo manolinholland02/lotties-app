@@ -82,7 +82,7 @@ docs/             development-process.md, requirements.md, api-contract.md
 
 ```bash
 npm run lint         # ESLint with the Expo config
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # generates the route types (expo customize tsconfig.json), then tsc --noEmit
 npm test             # Jest + React Native Testing Library
 npx expo start       # run the app on the phone in Expo Go
 ```
