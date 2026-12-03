@@ -62,3 +62,7 @@ pull request ([Decision 19](docs/development-process.md#decision-19-ai-agent)). 
 ## Credits
 
 - Started from the course's CI/CD starter, [ahrnuld/cicd-starter](https://github.com/ahrnuld/cicd-starter).
+- Fonts: [Roboto](https://fonts.google.com/specimen/Roboto) by Christian Robertson, ParaType and Font Bureau, and
+  [Open Sans](https://fonts.google.com/specimen/Open+Sans) by Steve Matteson, both under the
+  [SIL Open Font License 1.1](https://openfontlicense.org). The app loads them through
+  [@expo-google-fonts](https://github.com/expo/google-fonts).
