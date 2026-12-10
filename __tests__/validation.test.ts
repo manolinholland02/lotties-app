@@ -2,6 +2,7 @@ import type { OnboardingAnswersInput, PeriodInput } from '@/domain/types';
 import {
   maxDaysFromStartToEnd,
   validateConsent,
+  validateEstimateDate,
   validateOnboardingAnswers,
   validatePeriod,
 } from '@/domain/validation';
@@ -130,5 +131,15 @@ describe('validatePeriod', () => {
   it('requires a last day for a period from onboarding, but not for a logged one', () => {
     expect(period('2026-12-01', null, 'onboarding')).toEqual(failure('endDate', 'endMissing'));
     expect(period('2026-12-01', null, 'log')).toEqual({ valid: true });
+  });
+});
+
+describe('validateEstimateDate', () => {
+  it.each(['2026-12-10', '2028-02-29'])('accepts a day that exists (%j)', (date) => {
+    expect(validateEstimateDate(date)).toEqual({ valid: true });
+  });
+
+  it.each(['2026-02-30', '2026-13-01', '10-12-2026', ''])('refuses %j', (date) => {
+    expect(validateEstimateDate(date)).toEqual({ valid: false, field: 'date', rule: 'notADate' });
   });
 });

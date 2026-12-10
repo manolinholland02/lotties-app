@@ -116,3 +116,8 @@ export function validatePeriod(
   }
   return valid;
 }
+
+// The day an estimate is for must exist. Any day is fine: before the period or far ahead (Decision 26).
+export function validateEstimateDate(date: IsoDate): ValidationResult<'date', 'notADate'> {
+  return isIsoDate(date) ? valid : { valid: false, field: 'date', rule: 'notADate' };
+}

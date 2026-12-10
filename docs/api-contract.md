@@ -1,6 +1,9 @@
 # API contract
 
-Version 1.3 · 2026-12-10 (1.3: a period from onboarding replaces the earlier one from onboarding, and
+Version 1.4 · 2026-12-10 (1.4: `GET /api/estimates` lists its `400 VALIDATION_FAILED`, and the
+estimates use the newest period with an `endDate`, following
+[Decision 26](development-process.md#decision-26-estimates-service); 1.3: a period from onboarding
+replaces the earlier one from onboarding, and
 `GET /api/periods` sorts by `startDate`, following
 [Decision 25](development-process.md#decision-25-onboarding-answers-and-periods); 1.2: `Estimate` says
 whether the current cycle's start was calculated, following
@@ -149,9 +152,9 @@ erDiagram
     }
 ```
 
-- **Estimates are calculated, never stored.** For now the app calculates them from the newest `PERIOD`;
-later the backend's `prediction` service calculates them, also using the onboarding answers
-([Decision 3](development-process.md#decision-3-estimates)).
+- **Estimates are calculated, never stored.** For now the app calculates them from the newest `PERIOD`
+with an `endDate`; later the backend's `prediction` service calculates them, also using the onboarding
+answers ([Decision 3](development-process.md#decision-3-estimates)).
 - **The MVP uses** `CONSENT_RECORD`**,** `ONBOARDING_ANSWERS` **and** `PERIOD`, with a single local user.
 `USER` and `DAILY_LOG` arrive with accounts and logging.
 
@@ -237,7 +240,8 @@ GET  /api/periods                  → 200 Period[] (newest first) | 403 CONSENT
 POST /api/periods                  ← PeriodInput
                                    → 201 Period | 400 VALIDATION_FAILED | 403 CONSENT_REQUIRED
 
-GET  /api/estimates?date=IsoDate   → 200 Estimate | 403 CONSENT_REQUIRED | 404 NO_PERIOD_DATA
+GET  /api/estimates?date=IsoDate   → 200 Estimate | 400 VALIDATION_FAILED | 403 CONSENT_REQUIRED
+                                   | 404 NO_PERIOD_DATA
 ```
 
 `date` is required on `/api/estimates`: it is the user's local today, which a server cannot know
