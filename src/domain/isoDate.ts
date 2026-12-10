@@ -20,7 +20,27 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
   return (utcMidnight(to) - utcMidnight(from)) / millisecondsPerDay;
 }
 
-function utcMidnight(date: IsoDate): number {
+// The parts of an IsoDate as numbers, with the month from 1 (January) to 12 (December).
+export function dateParts(date: IsoDate): { year: number; month: number; day: number } {
   const [year, month, day] = date.split('-').map(Number);
+  return { year, month, day };
+}
+
+// The weekday of a day, from 0 (Monday) to 6 (Sunday). JavaScript's own getDay() counts from Sunday
+// and uses the phone's time zone, so the weekday is worked out in UTC instead.
+export function weekdayIndex(date: IsoDate): number {
+  return (new Date(utcMidnight(date)).getUTCDay() + 6) % 7;
+}
+
+// Today's date on the phone: the local year, month and day of now. This is the only place that turns
+// the clock into a day (Decision 22). toISOString() would be wrong here: it works in UTC, so just after
+// midnight in the Netherlands it still gives yesterday's date.
+export function localIsoDate(now: Date): IsoDate {
+  const twoDigits = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
+}
+
+function utcMidnight(date: IsoDate): number {
+  const { year, month, day } = dateParts(date);
   return Date.UTC(year, month - 1, day);
 }
