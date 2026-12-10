@@ -39,6 +39,7 @@ coding agent) and the
 | [21. Tests in Dutch time](#decision-21-tests-in-dutch-time) | Every Jest test runs in Dutch time, set once before Jest starts any test file. | In effect |
 | [22. Date wording](#decision-22-date-wording) | One place writes every date: a full date for any day, the full date for screen readers, and a year only for earlier years. | In effect |
 | [23. Calendar method details](#decision-23-calendar-method-details) | The calendar method counts 28-day cycles both ways from the newest period, lets menstruation win, and says when a cycle's start was calculated. | In effect |
+| [24. Storage and consent details](#decision-24-storage-and-consent-details) | Each consent choice is its own entry, kept on this phone only; saves run one at a time, and a no is saved before the cycle data is deleted. | In effect |
 
 ## How we work
 
@@ -484,6 +485,64 @@ the privacy statement; the Figma screens "Onboarding - Consent" and "Privacy"; t
 - **Affects:** the consent, Home and Privacy screens, and `src/services`.
 - **Status:** In effect
 - **Revisit when:** product recommendations are built ([F-012](requirements.md#f-012)).
+
+#### Decision 24: Storage and consent details
+
+- **Decision:** the storage of [Decision 14](#decision-14-data-storage) and the consent of
+[Decision 15](#decision-15-consent) work as follows:
+  - the services use `expo-secure-store`, and `expo-crypto` for the record ids. Both are included in
+  Expo Go. `app.json` lists the `expo-secure-store` config plugin, which keeps SecureStore data out of
+  Android's Auto Backup in real builds, with its Face ID text turned off (`faceIDPermission: false`);
+  - every consent record is its own entry (`consent.0`, `consent.1` and so on), with a counter
+  (`consent.count`), so a new choice only adds an entry. The answers and the periods have one entry
+  each, and all keys are listed in one place, in `src/services/storage.ts`. The storage helper refuses a
+  value over 2048 bytes;
+  - every entry is saved for this phone only (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), so an iPhone backup
+  can't move it to another phone;
+  - a current yes is a newest record with `granted: true`, for any version of the privacy statement;
+  - every no deletes the answers and periods, a first no included. The no is saved before they are
+  deleted, and a yes after a no deletes them first, in case that deletion failed;
+  - saves run one at a time, in the order they were asked for, and a save that needs consent checks it
+  inside its turn;
+  - the services return the contract's errors for the failures the contract lists, and throw when the
+  phone's storage fails. Error messages are in English, for developers, and name a field or a rule,
+  never a value;
+  - the app's code in `src/` doesn't use the console (ESLint's `no-console`), and the tests replace
+  SecureStore and `expo-crypto` with stand-ins in `__mocks__/`;
+  - iOS keeps Keychain entries after the app is deleted, so a reinstall would bring the data back.
+  [#55](https://github.com/manolinholland02/lotties-app/issues/55) deletes them on the first start after
+  an install.
+- **Why:** some iOS versions refuse values above about 2048 bytes (the SecureStore docs for SDK 58). A
+record is about 150 bytes, so one entry for the whole history would pass that after about 13 choices,
+and every choice would rewrite the earlier proof. Refusing large values in the helper makes them fail
+in the tests rather than on someone's iPhone. Decision 14 keeps health data on the phone, and a backup
+would take it off; the app doesn't use Face ID, so it doesn't need the permission text. Only version 1.0
+of the privacy statement exists. Saving the no first means a failure can't leave a yes in place after
+someone withdrew, and deleting again before a later yes means a failed deletion can't bring old data
+back. One save at a time means a double tap can't lose a consent record, and nothing can be saved
+between a withdrawal and its deletion. Returning the contract's errors lets the backend take over
+without changing the screens ([Decision 16](#decision-16-backend)), and a storage failure is as
+unexpected as a network error. Without the console, health data can't end up in a log. The stand-ins
+that jest-expo has for these packages keep no values, so the tests need their own.
+- **Instead of:** the whole consent history in one entry; only the newest record, which can't prove
+earlier choices; what the expo-native-ui skill advises, `localStorage` from `expo-sqlite` for key-value
+data and SecureStore only for tokens and passwords, which leaves health data unencrypted (an encrypted
+SQLite database needs a development build, so it wouldn't run in Expo Go); the default accessibility,
+which lets a backup move the entries; deleting the answers and periods before saving the no; ids made
+without `expo-crypto`; handling a reinstall in #13 itself.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004);
+[Decision 14](#decision-14-data-storage), [Decision 15](#decision-15-consent) and
+[Decision 16](#decision-16-backend); the [API contract](api-contract.md#consent-rules); the SecureStore
+docs for SDK 58; the privacy statement's "Hoe lang bewaren we je gegevens?" (How long do we keep your
+data?); the answers settled with Manol in
+[#13](https://github.com/manolinholland02/lotties-app/issues/13).
+- **Affects:** `src/services`, `__mocks__/`, `eslint.config.js`, `app.json`, the answers, periods and
+estimates services, and the consent and Privacy screens.
+- **Status:** In effect
+- **Revisit when:** logging is built ([Decision 14](#decision-14-data-storage)), the privacy statement
+gets a new version, consent for tips is added and needs the newest record of each type
+([Decision 15](#decision-15-consent)), or the backend takes over the storage
+([Decision 16](#decision-16-backend)).
 
 #### Decision 16: Backend
 

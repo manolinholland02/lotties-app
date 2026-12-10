@@ -75,6 +75,7 @@ src/domain/       pure logic without React: estimates, date wording, validation
 src/i18n/         nl.ts with every text users see, and the t() helper
 src/theme/        design tokens from Figma: colours, typography, spacing
 __tests__/        Jest and React Native Testing Library tests
+__mocks__/        stand-ins Jest uses for native packages, such as an in-memory SecureStore
 docs/             development-process.md, requirements.md, api-contract.md
 ```
 
