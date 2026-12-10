@@ -45,6 +45,7 @@ coding agent) and the
 | [27. Screen template and header](#decision-27-screen-template-and-header) | Every screen is built in Figma's screen template, with Figma's header on both platforms and dark status bar icons. | In effect |
 | [28. Button and Text link](#decision-28-button-and-text-link) | Buttons and text links follow Figma's states, each text link is a link or a button by what it does, and touch areas are measured to reach 44 × 44. | In effect |
 | [29. Onboarding controls](#decision-29-onboarding-controls) | The questions get Figma's back and next buttons, and a progress bar that screen readers hear as "Vraag 2 van 5", with "Overslaan" under it. | In effect |
+| [30. Answer option and Toggle chip](#decision-30-answer-option-and-toggle-chip) | Answers use Figma's rows and chips, announced as radios or checkboxes, and the question screens decide which answers go together. | In effect |
 
 ## How we work
 
@@ -538,6 +539,44 @@ Figma components "Back button", "Next button" and "Onboarding progress bar", wit
 and the question frames; the answers settled with Manol in
 [#18](https://github.com/manolinholland02/lotties-app/issues/18).
 - **Affects:** `src/components`, the question screens, and connecting the questions.
+- **Status:** In effect
+
+#### Decision 30: Answer option and Toggle chip
+
+- **Decision:** the onboarding questions are answered with Figma's two controls:
+  - `AnswerOption` has Figma's Radio and Checkbox types: a full-width row, at least 55 points high, with
+  the label on the left and Figma's marker on the right. The markers are drawn with react-native-svg
+  from Figma's shapes, and hidden from screen readers. A selected row keeps its border in the
+  background's colour, so nothing shifts;
+  - `ToggleChip` is a pill as wide as its text, at least 40 points high, with its touch area grown to 44
+  through `useTouchArea`;
+  - both show Figma's pressed look: the veil and the inner shadow;
+  - radio rows have the role "radio", and checkbox rows and chips the role "checkbox", with
+  `aria-checked`, so screen readers hear whether they're selected;
+  - they're controlled: the screen passes `selected`, and a tap reports `onChange`. A radio row always
+  reports `true`, so a second tap doesn't clear it; a checkbox row or a chip reports the opposite of what
+  it is now;
+  - a selected chip shows its state as in Figma: dark instead of light, a contrast of 4.8 between the
+  two, and SemiBold text;
+  - grouping the radio rows (`role="radiogroup"`) and laying out the chips are for the question screens.
+  Figma's Option chip stays out.
+- **Why:** [Decision 13](#decision-13-design-system) has the code follow Figma. Showing an SVG file
+needs a package the project doesn't have, while drawing Figma's shapes with react-native-svg keeps them
+exact, as the icons and the logo do. The role and the state let screen readers say what a tap does and
+what's chosen. A controlled control leaves [Decision 7](#decision-7-multi-choice-questions)'s rules to the
+screen that knows all the answers. Radio buttons don't clear on a second tap anywhere, and "Overslaan"
+(Skip) is the way to go on without answering. A lightness difference above 3:1 can be seen without
+seeing colour (WCAG's "use of colour" rule is about hue), and the bolder text adds a second cue, so the
+chip meets [Decision 10](#decision-10-accessibility) without a tick that Figma doesn't have.
+- **Instead of:** SVG files with an extra package; a radio row that clears on a second tap; a tick on
+selected chips; a minimum height of 44 for chips, which would change their look; controls that apply
+Decision 7 themselves.
+- **Based on:** [Decision 7](#decision-7-multi-choice-questions), [Decision 10](#decision-10-accessibility),
+[Decision 13](#decision-13-design-system) and [Decision 28](#decision-28-button-and-text-link); the
+Figma components "Answer option", "Radio button", "Checkbox" and "Toggle chip", with their descriptions,
+and the question frames; WCAG 2.2 success criteria 1.4.1 (Use of colour) and 4.1.2 (Name, role, value);
+the answers settled with Manol in [#19](https://github.com/manolinholland02/lotties-app/issues/19).
+- **Affects:** `src/components`, and the question screens.
 - **Status:** In effect
 
 ### Code quality: how it's built
