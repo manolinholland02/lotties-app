@@ -1,6 +1,7 @@
 # API contract
 
-Version 1 · 2026-11-23
+Version 1.1 · 2026-12-03 (1.1: the longest period now follows
+[Decision 8](development-process.md#decision-8-ongoing-period): `endDate` at most 14 days after `startDate`)
 
 How the Lotties app exchanges data with its backend. The app builds against this file now, with its data
 stored on the phone. Once the existing backend's specs are available, this file is aligned with them
@@ -259,8 +260,8 @@ straight away (the privacy statement promises within 30 days).
 - **Onboarding:** every answer is one of its listed keys, or `null` when skipped. `usualComplaints` and
 `conditions` are each `null` or a non-empty list without duplicates, and `none` cannot be combined
 with other options in the same list ([Decision 7](development-process.md#decision-7-multi-choice-questions)).
-- **Periods:** `startDate` is not in the future, `endDate` is on or after `startDate`, and a period is
-at most 14 days long. So `endDate` can only be in the future while that period is still going on, as
+- **Periods:** `startDate` is not in the future, `endDate` is on or after `startDate`, and `endDate` is
+at most 14 days after `startDate` (15 days in all). So `endDate` can only be in the future while that period is still going on, as
 its expected end ([Decision 8](development-process.md#decision-8-ongoing-period)). A period from onboarding always has an `endDate`.
 - **Estimates:** `date` is a valid `IsoDate`.
 
