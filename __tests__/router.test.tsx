@@ -9,4 +9,10 @@ describe('app routes', () => {
     // Without src/app/index.tsx the pathname is still '/', but the segments become ['+not-found'].
     expect(screen).toHaveSegments([]);
   });
+
+  it('shows the empty screen template on the start route, until the Welcome screen (#39)', async () => {
+    await renderRouter('./src/app');
+
+    expect(screen.getByTestId('screen-template')).toBeOnTheScreen();
+  });
 });
