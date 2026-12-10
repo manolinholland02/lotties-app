@@ -42,7 +42,10 @@ export const deleteItemAsync = jest.fn(
   },
 );
 
-// For the tests only: each test starts with an empty store.
-export function clearStore(): void {
+// For the tests only: jest.setup.ts gives each test an empty store, without the calls of the test before.
+export function resetStore(): void {
   values.clear();
+  getItemAsync.mockClear();
+  setItemAsync.mockClear();
+  deleteItemAsync.mockClear();
 }

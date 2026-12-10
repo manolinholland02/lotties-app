@@ -1,9 +1,12 @@
 # API contract
 
-Version 1.2 · 2026-12-10 (1.2: `Estimate` says whether the current cycle's start was calculated,
-following [Decision 23](development-process.md#decision-23-calendar-method-details); 1.1: the longest
-period now follows [Decision 8](development-process.md#decision-8-ongoing-period): `endDate` at most
-14 days after `startDate`)
+Version 1.3 · 2026-12-10 (1.3: a period from onboarding replaces the earlier one from onboarding, and
+`GET /api/periods` sorts by `startDate`, following
+[Decision 25](development-process.md#decision-25-onboarding-answers-and-periods); 1.2: `Estimate` says
+whether the current cycle's start was calculated, following
+[Decision 23](development-process.md#decision-23-calendar-method-details); 1.1: the longest period now
+follows [Decision 8](development-process.md#decision-8-ongoing-period): `endDate` at most 14 days after
+`startDate`)
 
 How the Lotties app exchanges data with its backend. The app builds against this file now, with its data
 stored on the phone. Once the existing backend's specs are available, this file is aligned with them
@@ -239,6 +242,11 @@ GET  /api/estimates?date=IsoDate   → 200 Estimate | 403 CONSENT_REQUIRED | 404
 
 `date` is required on `/api/estimates`: it is the user's local today, which a server cannot know
 from its own clock.
+
+`POST /api/periods` adds a period, but a period from onboarding (`source: "onboarding"`) replaces the
+earlier one from onboarding: the onboarding asks for one last period, so correcting its dates, or
+saving it twice, still leaves one. `GET /api/periods` lists the latest `startDate` first, and of two
+periods with the same `startDate`, the one saved last.
 
 ### How Home uses the estimate response
 

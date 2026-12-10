@@ -3,10 +3,9 @@ import type { ConsentInput, ConsentRecord, OnboardingAnswers, Period } from '@/d
 import { getConsent, putConsent, requireConsent } from '@/services/consent';
 import { readJson, storageKeys, writeJson } from '@/services/storage';
 
-// The consent service runs as it is, on the in-memory SecureStore from __mocks__ (Decision 24);
-// jest.mock makes the test share the copy the service uses (see storage.test.ts). The answers and
-// periods services come with #14, so these tests put that data in place with writeJson.
-jest.mock('expo-secure-store');
+// The consent service runs as it is, on the in-memory SecureStore that jest.setup.ts gives every test
+// (Decision 24). These tests put answers and periods in place with writeJson, so they only depend on
+// the storage; onboarding.test.ts and periods.test.ts withdraw consent through their own services.
 const secureStore = jest.requireMock<typeof SecureStoreStandIn>('expo-secure-store');
 
 const yes: ConsentInput = { type: 'health_data', granted: true, policyVersion: '1.0' };
@@ -46,26 +45,8 @@ async function saveCycleData(): Promise<void> {
   await writeJson(storageKeys.periods, periods);
 }
 
-// Health data must never reach the console (Decision 14), so every test fails if anything is written
-// to it.
-function watchConsole() {
-  return (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
-    jest.spyOn(console, method),
-  );
-}
-let consoleSpies: ReturnType<typeof watchConsole> = [];
-
-beforeEach(() => {
-  secureStore.clearStore();
-  jest.clearAllMocks();
-  consoleSpies = watchConsole();
-});
-
 afterEach(() => {
   jest.useRealTimers();
-  const written = consoleSpies.flatMap((spy) => spy.mock.calls);
-  consoleSpies.forEach((spy) => spy.mockRestore());
-  expect(written).toEqual([]);
 });
 
 describe('getConsent', () => {

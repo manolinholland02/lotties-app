@@ -8,16 +8,9 @@ import {
   writeJson,
 } from '@/services/storage';
 
-// The storage helper runs as it is, on the in-memory SecureStore from __mocks__ (Decision 24). Jest
-// uses that stand-in even without jest.mock, but then jest.requireMock would load a second copy:
-// jest.mock makes the test and the helper share one.
-jest.mock('expo-secure-store');
+// The storage helper runs as it is, on the in-memory SecureStore that jest.setup.ts gives every test
+// (Decision 24).
 const secureStore = jest.requireMock<typeof SecureStoreStandIn>('expo-secure-store');
-
-beforeEach(() => {
-  secureStore.clearStore();
-  jest.clearAllMocks();
-});
 
 describe('readJson and writeJson', () => {
   it('reads back what was saved', async () => {
