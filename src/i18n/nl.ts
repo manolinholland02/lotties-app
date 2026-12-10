@@ -66,4 +66,11 @@ export const nl = {
 
   // The screen header (Decision 27), on the screens reached from Profile
   'screenHeader.back': 'Terug',
+
+  // The onboarding controls (Decision 29), on the five questions. In 'Vraag 2 van 5' (Question 2 of
+  // 5), {step} is the question the user is on and {total} the number of questions.
+  'onboarding.previous': 'Vorige',
+  'onboarding.next': 'Volgende',
+  'onboarding.skip': 'Overslaan',
+  'onboarding.progress': 'Vraag {step} van {total}',
 } satisfies Record<string, string>;
