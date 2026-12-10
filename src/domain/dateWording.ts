@@ -100,6 +100,17 @@ export function describeDate(
   return { words, short, spoken: words };
 }
 
+// A date without its weekday, such as '1 november 2025' under the privacy statement (Decision 31). Like
+// every date, it shows the year only for a day in an earlier year than today.
+export function describeDateWithoutWeekday(
+  day: IsoDate,
+  today: IsoDate,
+): { words: string; spoken: string } {
+  const withYear = dateParts(checked(day)).year < dateParts(checked(today)).year;
+  const words = dayMonth(day, 'name', withYear);
+  return { words, spoken: words };
+}
+
 // A picked period: '21 t/m 27 okt', '28 okt t/m 3 nov' across two months, or '21 okt' for one day.
 // It shows a year only when the period ended in an earlier year than today: '14 t/m 19 okt 2025'.
 export function describePeriod(
