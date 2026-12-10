@@ -143,8 +143,10 @@ before merging.
   background ([Decision 27](docs/development-process.md#decision-27-screen-template-and-header)).
 - Every interactive element gets a `role`, an accessible name (its visible text or `aria-label`) and a
   `testID` ([Decision 10](docs/development-process.md#decision-10-accessibility)).
-- Touch targets are at least 44 × 44 points. Small text links get a larger touch area through `hitSlop`,
-  without changing how they look.
+- Touch targets are at least 44 × 44 points. Small controls, such as text links, get a larger touch area
+  through `hitSlop` from `useTouchArea`, without changing how they look.
+- A `TextLink` is a "link" when it opens another page or website, and a "button" when it does something
+  on the screen ([Decision 28](docs/development-process.md#decision-28-button-and-text-link)).
 - Text contrast is at least 4.5:1, and meaning is never carried by colour alone.
 - Text follows the phone's text size: never turn font scaling off or fix a text size, and let layouts
   grow with the text.
