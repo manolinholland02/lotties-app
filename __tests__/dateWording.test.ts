@@ -2,6 +2,7 @@ import {
   capitalize,
   dayNumber,
   describeDate,
+  describeDateWithoutWeekday,
   describeDay,
   describePeriod,
   monthTitle,
@@ -133,6 +134,29 @@ describe('describeDate', () => {
     ['2026-12-15', 'dec'],
   ])('shortens %s to "15 %s", without a dot', (day, month) => {
     expect(describeDate(day, '2026-01-01').short).toMatch(new RegExp(`^[a-z]{2} 15 ${month}$`));
+  });
+});
+
+describe('describeDateWithoutWeekday', () => {
+  it('gives the date without its weekday, with its year only for an earlier year', () => {
+    // The privacy statement's date, on a day in a later year and on a day in its own year.
+    expect(describeDateWithoutWeekday('2025-11-01', '2026-12-10')).toEqual({
+      words: '1 november 2025',
+      spoken: '1 november 2025',
+    });
+    expect(describeDateWithoutWeekday('2025-11-01', '2025-12-01')).toEqual({
+      words: '1 november',
+      spoken: '1 november',
+    });
+  });
+
+  it('refuses something that is not a real day, as the day or as today', () => {
+    expect(() => describeDateWithoutWeekday('2025-02-30', '2026-12-10')).toThrow(
+      'Expected a day like YYYY-MM-DD, got 2025-02-30',
+    );
+    expect(() => describeDateWithoutWeekday('2025-11-01', '10-12-2026')).toThrow(
+      'Expected a day like YYYY-MM-DD, got 10-12-2026',
+    );
   });
 });
 

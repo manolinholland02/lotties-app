@@ -46,6 +46,7 @@ coding agent) and the
 | [28. Button and Text link](#decision-28-button-and-text-link) | Buttons and text links follow Figma's states, each text link is a link or a button by what it does, and touch areas are measured to reach 44 × 44. | In effect |
 | [29. Onboarding controls](#decision-29-onboarding-controls) | The questions get Figma's back and next buttons, and a progress bar that screen readers hear as "Vraag 2 van 5", with "Overslaan" under it. | In effect |
 | [30. Answer option and Toggle chip](#decision-30-answer-option-and-toggle-chip) | Answers use Figma's rows and chips, announced as radios or checkboxes, and the question screens decide which answers go together. | In effect |
+| [31. Privacy statement screen](#decision-31-privacy-statement-screen) | The statement is shown as designed (version 1.0), its version comes from the one constant that consent saves, and #64 brings a version that matches the MVP. | In effect |
 
 ## How we work
 
@@ -578,6 +579,40 @@ and the question frames; WCAG 2.2 success criteria 1.4.1 (Use of colour) and 4.1
 the answers settled with Manol in [#19](https://github.com/manolinholland02/lotties-app/issues/19).
 - **Affects:** `src/components`, and the question screens.
 - **Status:** In effect
+
+#### Decision 31: Privacy statement screen
+
+- **Decision:** the privacy statement screen shows Figma's statement:
+  - version 1.0, word for word as in Figma. Its section titles are headings for screen readers, and its
+  paragraphs are selectable, so text such as the e-mail address can be copied;
+  - its version and date come from `src/domain/privacyStatement.ts`, the constant the consent screen
+  saves with every choice. The version line, hidden in Figma, shows them under the statement: "Versie 1.0
+  · 1 november 2025" (Version 1.0 · 1 November 2025). The date comes from the date wording, without its
+  weekday (`describeDateWithoutWeekday`);
+  - version 1.0 describes the full product, not the MVP.
+  [#64](https://github.com/manolinholland02/lotties-app/issues/64) writes a version 1.1 that matches the
+  MVP, with the client's text, before real users install the app;
+  - until the consent screen exists, the app opens on the statement, so that it can be checked on a
+  phone. "Terug" (Back) only goes back when there is a screen to go back to.
+- **Why:** before someone gives consent, the GDPR requires telling them what the app does with their
+data (articles 12 and 13), and the saved version proves which text they saw
+([Decision 15](#decision-15-consent)). Headings let screen reader users find a section in a long text.
+The client is responsible for the statement, so the code doesn't rewrite it, and #28 keeps a new text
+out of scope. A date without its weekday matches Figma, and keeps every date in one place
+([Decision 22](#decision-22-date-wording)). Until Welcome exists, the start route shows the newest screen
+of the first flow, which Manol builds first to show it early.
+- **Instead of:** writing the MVP's text in #28, or keeping the mismatch without a follow-up; the full
+date with its weekday, or the date written into `nl.ts`; no phone check until the consent screen exists.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004);
+[Decision 15](#decision-15-consent), [Decision 22](#decision-22-date-wording) and
+[Decision 27](#decision-27-screen-template-and-header); the Figma frame "Onboarding - Privacy statement";
+GDPR articles 12 and 13; the answers settled with Manol in
+[#28](https://github.com/manolinholland02/lotties-app/issues/28).
+- **Affects:** `src/screens`, `src/app`, `src/domain/privacyStatement.ts`, the date wording, the consent
+screen, and the Privacy screen.
+- **Status:** In effect
+- **Revisit when:** [#64](https://github.com/manolinholland02/lotties-app/issues/64) brings version 1.1,
+or the consent screen takes over the start route.
 
 ### Code quality: how it's built
 
