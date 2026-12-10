@@ -1,4 +1,11 @@
-import { dateParts, daysBetween, isIsoDate, localIsoDate, weekdayIndex } from '@/domain/isoDate';
+import {
+  addDays,
+  dateParts,
+  daysBetween,
+  isIsoDate,
+  localIsoDate,
+  weekdayIndex,
+} from '@/domain/isoDate';
 
 describe('isIsoDate', () => {
   it.each(['2026-11-24', '2026-12-31', '2028-02-29'])('accepts %s', (value) => {
@@ -37,6 +44,37 @@ describe('daysBetween', () => {
     // In 2026 the clocks go forward on Sunday 29 March and back on Sunday 25 October.
     expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
     expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
+  });
+});
+
+describe('addDays', () => {
+  it('moves forwards, backwards or not at all', () => {
+    expect(addDays('2026-11-24', 1)).toBe('2026-11-25');
+    expect(addDays('2026-11-24', -1)).toBe('2026-11-23');
+    expect(addDays('2026-11-24', 0)).toBe('2026-11-24');
+    expect(addDays('2026-10-01', 56)).toBe('2026-11-26'); // two cycles of 28 days
+  });
+
+  it('moves across a month end, a year end and 29 February', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
+    expect(addDays('2026-02-28', 1)).toBe('2026-03-01'); // 2026 has no 29 February
+  });
+
+  // In Dutch time, Sunday 29 March 2026 lasts 23 hours and Sunday 25 October 25 hours. Adding days as
+  // 24 hours of local time would land on the wrong day here, in CI too (Decision 21).
+  it('is not moved by the clocks going forward in March or back in October', () => {
+    expect(addDays('2026-03-30', -1)).toBe('2026-03-29');
+    expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
+    expect(addDays('2026-10-25', 1)).toBe('2026-10-26');
+    expect(addDays('2026-10-24', 2)).toBe('2026-10-26');
+  });
+
+  it('undoes daysBetween', () => {
+    expect(addDays('2026-11-02', daysBetween('2026-11-02', '2027-03-15'))).toBe('2027-03-15');
   });
 });
 

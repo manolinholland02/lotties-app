@@ -38,6 +38,7 @@ coding agent) and the
 | [20. Feedback](#decision-20-feedback) | The teacher reviews new work every other week with a simple verdict: approved or needs refinement. | In effect |
 | [21. Tests in Dutch time](#decision-21-tests-in-dutch-time) | Every Jest test runs in Dutch time, set once before Jest starts any test file. | In effect |
 | [22. Date wording](#decision-22-date-wording) | One place writes every date: a full date for any day, the full date for screen readers, and a year only for earlier years. | In effect |
+| [23. Calendar method details](#decision-23-calendar-method-details) | The calendar method counts 28-day cycles both ways from the newest period, lets menstruation win, and says when a cycle's start was calculated. | In effect |
 
 ## How we work
 
@@ -168,6 +169,45 @@ is less certain. Both leave the answers out of the calculation.
 - **Status:** In effect
 - **Revisit when:** the prediction service's specs are available: which answers it uses, and in what
 format.
+
+#### Decision 23: Calendar method details
+
+- **Decision:** the calendar method of [Decision 3](#decision-3-estimates) handles these cases as follows:
+  - a period of 10 days or more covers fertile days, and at 15 days the ovulation day too. Those days
+  get the phase menstruation, and the fertile window and the ovulation date keep their own fields;
+  - a day before the entered period, which only happens when the phone's date is set back, is counted
+  back in 28-day cycles with the same formula. The day before the period is day 28 of a calculated
+  cycle, and the next period is the entered one;
+  - the calculation takes one period, the newest, with both of its days. A period without an end date,
+  only possible once logging exists, is refused by its type, so the estimates service checks it first.
+  No period length is assumed;
+  - the estimate says whether the current cycle began with the period the user entered or was
+  calculated (`cycleStartIsCalculated`), so Home can show a calculated period as expected. This is
+  version 1.2 of the [API contract](api-contract.md#types);
+  - cycles are counted forward from the entered period, however long ago it was. Whether old estimates
+  get a limit or a flag is decided in [#53](https://github.com/manolinholland02/lotties-app/issues/53).
+- **Why:** the period is what the user notices, and Home still gets the fertile and ovulation dates.
+Counting back keeps the estimate working, without an error or a special state, for a day that only a
+changed phone date produces. In the MVP every period has an end date (the `endMissing` rule), and
+assuming a length is the guess [Decision 8](#decision-8-ongoing-period) turned down. The period from
+onboarding is the only one the user enters in the MVP, so from the second cycle on, every period Home
+shows is calculated. The design shows expected period days with a dashed outline ("Expected" in the
+Calendar day component); without the field, a calculated period would look as certain as an entered
+one. Counting forward without a limit is what Decision 3 and #12 ask for, and a limit or a flag is a
+product choice of its own.
+- **Instead of:** the fertile or ovulation phase winning; an error or no estimate for a day before the
+period; a default period length; Home working out whether a cycle was calculated by comparing dates; a
+list of periods as input; a limit or a flag right away.
+- **Based on:** [F-006 Home screen data](requirements.md#f-006); [Decision 3](#decision-3-estimates) and
+[Decision 8](#decision-8-ongoing-period); the Figma "Home - In period" frame and the Calendar day
+component; the answers settled with Manol in
+[#12](https://github.com/manolinholland02/lotties-app/issues/12).
+- **Affects:** `src/domain/estimates.ts`, `addDays` in `src/domain/isoDate.ts`, `Estimate` in
+`src/domain/types.ts` and the API contract, the estimates service, the week strip, the circle and the
+Home texts.
+- **Status:** In effect
+- **Revisit when:** the backend's prediction service takes over ([Decision 3](#decision-3-estimates)),
+or [#53](https://github.com/manolinholland02/lotties-app/issues/53) decides about old estimates.
 
 ### User experience: how it looks and reads
 
