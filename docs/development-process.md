@@ -37,6 +37,7 @@ coding agent) and the
 | [19. AI agent](#decision-19-ai-agent) | Claude Code follows written rules and asks before installing, pushing or merging. | In effect |
 | [20. Feedback](#decision-20-feedback) | The teacher reviews new work every other week with a simple verdict: approved or needs refinement. | In effect |
 | [21. Tests in Dutch time](#decision-21-tests-in-dutch-time) | Every Jest test runs in Dutch time, set once before Jest starts any test file. | In effect |
+| [22. Date wording](#decision-22-date-wording) | One place writes every date: a full date for any day, the full date for screen readers, and a year only for earlier years. | In effect |
 
 ## How we work
 
@@ -307,6 +308,43 @@ text size), "Minder beweging" (Reduced motion) and "Kleuren én symbolen" (Colou
 2.5.8 (Target size) and 4.1.2 (Name, role, value); the Frontend Development 2 rubric;
 [NF-002 Language #2](requirements.md#nf-002).
 - **Affects:** every screen and component, and the component tests ([Decision 17](#decision-17-testing)).
+- **Status:** In effect
+
+#### Decision 22: Date wording
+
+- **Decision:** one place in the code, `src/domain/dateWording.ts`, writes every date. It uses
+[Decision 5](#decision-5-dates)'s wording for upcoming days and adds these rules:
+  - every day, past or future, has a full date, such as "maandag 7 december" (Monday 7 December). A day
+  before today never becomes "gisteren" (yesterday) and never causes an error;
+  - "today" is always the user's real local day. It is passed into the wording, which never reads the
+  clock, and one helper turns the phone's clock into today's date. Days are counted in UTC, so a clock
+  change can't move a day;
+  - screen readers always hear the full date, also for "vandaag" (today), "morgen" (tomorrow) and a
+  weekday: "morgen, vrijdag 11 december" (tomorrow, Friday 11 December). Short forms such as
+  "ma 23 nov" (Mon 23 Nov) and "t/m" (to) are spoken in full;
+  - only a dated day has a short form, such as "ma 23 nov", written without dots;
+  - a date shows its year only when it lies in an earlier year than today, such as "14 t/m 19 okt 2025"
+  (14 to 19 Oct 2025). Upcoming days never show a year;
+  - the words are lowercase, and a helper capitalises them wherever a date stands on its own, as Figma
+  does ("Ma" (Mon), "Oktober 2025" (October 2025), "Vandaag · …" (Today · …)). Decision 5's examples
+  give the wording, not the capitals;
+  - all date words, and the patterns that put them together, including "op" (on) and "t/m", are a shared
+  `date.*` group in `nl.ts`.
+- **Why:** F-020 and Decision 5 only cover upcoming events, but the calendar, the week strip and a picked
+period also need dates, including past ones. Screen-reader users get the exact day as well as the word
+sighted users see. A period without a year can be mistaken for this year's. Keeping every date word in
+`nl.ts` keeps the wording in one place, and lets English ([NF-005](requirements.md#nf-005)) be added
+without code changes.
+- **Instead of:** rejecting past days or calling them "gisteren"; screen readers hearing only the visible
+word; never or always showing the year; writing "op" and "t/m" in the code.
+- **Based on:** [F-020 Upcoming event dates](requirements.md#f-020),
+[F-016 Period widget](requirements.md#f-016); [Decision 5](#decision-5-dates),
+[Decision 9](#decision-9-language), [Decision 10](#decision-10-accessibility) and
+[Decision 21](#decision-21-tests-in-dutch-time); the Figma date texts; the answers settled with Manol in
+[#11](https://github.com/manolinholland02/lotties-app/issues/11).
+- **Affects:** `src/domain/dateWording.ts`, `src/domain/isoDate.ts`, the `date.*` texts in
+`src/i18n/nl.ts`, and every screen that shows a date: the calendar, the week strip, the circle, the
+Cycle day and Ovulation cards, and the Home texts.
 - **Status:** In effect
 
 ### Code quality: how it's built
