@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import type { ConsentInput, ConsentRecord } from '@/domain/types';
 import { validateConsent } from '@/domain/validation';
 
-import { apiError, type ApiError } from './errors';
+import { apiError, validationFailed, type ApiError } from './errors';
 import { oneAtATime, readJson, remove, storageKeys, writeJson } from './storage';
 
 // GET and PUT /api/consent, and the consent rules of the API contract (docs/api-contract.md), with the
@@ -20,7 +20,7 @@ export async function getConsent(): Promise<ConsentRecord | ApiError> {
 export async function putConsent(input: ConsentInput): Promise<ConsentRecord | ApiError> {
   const validation = validateConsent(input);
   if (!validation.valid) {
-    return apiError('VALIDATION_FAILED', `${validation.field} breaks the rule ${validation.rule}`);
+    return validationFailed(validation.field, validation.rule);
   }
   return oneAtATime(async () => {
     const count = await recordCount();

@@ -171,6 +171,8 @@ before merging.
 - Every screen has at least one component test of its main behaviour, finding elements by role or label
   the way a user would.
 - Tests check real behaviour. Never loosen an assertion or mock the code under test to make a test pass.
+- `jest.setup.ts` gives every test an empty in-memory SecureStore, and fails any test that writes to the
+  console ([Decision 25](docs/development-process.md#decision-25-onboarding-answers-and-periods)).
 
 ## Never
 

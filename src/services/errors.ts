@@ -9,3 +9,8 @@ export type ApiError = { error: { code: ErrorCode; message: string } };
 export function apiError(code: ErrorCode, message: string): ApiError {
   return { error: { code, message } };
 }
+
+// VALIDATION_FAILED for a rule from src/domain/validation.ts, named with its field.
+export function validationFailed(field: string, rule: string): ApiError {
+  return apiError('VALIDATION_FAILED', `${field} breaks the rule ${rule}`);
+}

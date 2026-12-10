@@ -40,6 +40,7 @@ coding agent) and the
 | [22. Date wording](#decision-22-date-wording) | One place writes every date: a full date for any day, the full date for screen readers, and a year only for earlier years. | In effect |
 | [23. Calendar method details](#decision-23-calendar-method-details) | The calendar method counts 28-day cycles both ways from the newest period, lets menstruation win, and says when a cycle's start was calculated. | In effect |
 | [24. Storage and consent details](#decision-24-storage-and-consent-details) | Each consent choice is its own entry, kept on this phone only; saves run one at a time, and a no is saved before the cycle data is deleted. | In effect |
+| [25. Onboarding answers and periods](#decision-25-onboarding-answers-and-periods) | A new period from onboarding replaces the earlier one, the newest period is the one that started last, and every test gets an empty SecureStore and a console check. | In effect |
 
 ## How we work
 
@@ -543,6 +544,50 @@ estimates services, and the consent and Privacy screens.
 gets a new version, consent for tips is added and needs the newest record of each type
 ([Decision 15](#decision-15-consent)), or the backend takes over the storage
 ([Decision 16](#decision-16-backend)).
+
+#### Decision 25: Onboarding answers and periods
+
+- **Decision:** the services for the onboarding answers and the periods work as follows:
+  - a period from onboarding replaces the earlier one from onboarding, and a period from logging is
+  added. This is version 1.3 of the [API contract](api-contract.md#endpoints);
+  - `GET /api/periods` lists the latest first day first, and of two periods with the same first day,
+  the one saved last;
+  - every function checks consent first, a save in its own turn
+  ([Decision 24](#decision-24-storage-and-consent-details)), and only then validates the input;
+  - "today" for the period rules is the phone's local day, which the service works out itself, so
+  `postPeriod` keeps the contract's shape;
+  - `putOnboarding` replaces the answers saved before, with `completedAt` the time of saving in UTC;
+  - only the fields the contract names are saved;
+  - expected outcomes are returned, as Decision 24 says, rather than thrown as the expo-data-fetching
+  skill advises;
+  - Jest runs `jest.setup.ts` before every test file. It swaps in the in-memory SecureStore, empties it
+  before each test, and fails any test that writes to the console.
+- **Why:** #36 saves the period as soon as the user taps "Verder" (Continue). Going back from question 1
+to correct the dates, or a double tap, would otherwise save a second period. Always adding would keep
+the mistaken period, and a correction to an earlier date would leave it the newest, so the estimates
+would be wrong; the GDPR also asks for health data to be accurate (article 5(1)(d)). The newest period
+is the one that started last, which stays true once logging lets someone add an older period. With
+consent checked first, invalid input without consent still gets `CONSENT_REQUIRED`, as #14 asks. The
+phone's local day is the user's today, and the contract's POST has no date. TypeScript's types are gone
+when the app runs, so copying the named fields keeps anything else out of storage. "No consent" and "no
+answers yet" are normal states of the app, and a returned error lets TypeScript make every screen
+handle them. One setup file gives every test file, screens included, the same storage and the same
+console check, without repeating them.
+- **Instead of:** always adding a period, with the newest being the latest first day or the one saved
+last; a `today` parameter on `postPeriod`; validating before checking consent; saving the input as it
+comes; throwing typed errors, as the expo-data-fetching skill advises; the storage setup and the console
+check in each test file.
+- **Based on:** [F-004 Data consent and skipping](requirements.md#f-004);
+[Decision 6](#decision-6-skipping), [Decision 8](#decision-8-ongoing-period),
+[Decision 23](#decision-23-calendar-method-details) and
+[Decision 24](#decision-24-storage-and-consent-details); the [API contract](api-contract.md#endpoints);
+the acceptance criteria of #36; GDPR article 5(1)(d); the answers settled with Manol in
+[#14](https://github.com/manolinholland02/lotties-app/issues/14).
+- **Affects:** `src/services`, `jest.setup.ts` and every test file, the API contract, the estimates
+service, and the question and last period screens.
+- **Status:** In effect
+- **Revisit when:** logging is built, with periods from logging, editing and deleting a period, and a
+list that outgrows one entry ([Decision 14](#decision-14-data-storage)).
 
 #### Decision 16: Backend
 
