@@ -28,10 +28,12 @@ export default function RootLayout() {
     return null;
   }
 
+  // The status bar is the phone's own. Every screen is light, also when the phone is in dark mode
+  // (NF-006), so the status bar always gets dark icons (Decision 27).
   return (
     <>
       <Slot />
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
     </>
   );
 }

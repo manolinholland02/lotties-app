@@ -63,4 +63,7 @@ export const nl = {
   'date.rangeSpoken': '{start} tot en met {end}',
   // 'oktober 2025' (October 2025), the title of a month in the calendar
   'date.monthTitle': '{month} {year}',
+
+  // The screen header (Decision 27), on the screens reached from Profile
+  'screenHeader.back': 'Terug',
 } satisfies Record<string, string>;

@@ -1,9 +1,11 @@
 // The root layout keeps the splash screen up until the fonts are ready, so text never shows in
-// another font first. useFonts and the splash screen are mocked to set the loading state; the
-// layout itself is the real src/app/_layout.tsx.
+// another font first, and chooses the status bar's icons. useFonts and the splash screen are mocked
+// to set the loading state, and the status bar to see what it's asked for; the layout itself is the
+// real src/app/_layout.tsx.
 import { useFonts } from 'expo-font';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { Text } from 'react-native';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
@@ -12,6 +14,7 @@ jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),
   hide: jest.fn(),
 }));
+jest.mock('expo-status-bar', () => ({ StatusBar: jest.fn(() => null) }));
 
 const mockUseFonts = jest.mocked(useFonts);
 
@@ -64,5 +67,12 @@ describe('root layout', () => {
 
     expect(SplashScreen.hide).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Index route')).toBeOnTheScreen();
+  });
+
+  it('asks the phone for dark status bar icons, since every screen is light (NF-006)', async () => {
+    mockUseFonts.mockReturnValue([true, null]);
+    await renderApp();
+
+    expect(jest.mocked(StatusBar).mock.calls.at(-1)?.[0]).toEqual({ style: 'dark' });
   });
 });

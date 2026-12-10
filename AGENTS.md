@@ -139,6 +139,8 @@ before merging.
   ([Decision 9](docs/development-process.md#decision-9-language),
   [Decision 13](docs/development-process.md#decision-13-design-system)).
 - Build each Figma component once in `src/components`, with its Figma name, and reuse it on every screen.
+- Build every screen inside `ScreenTemplate`, which handles the safe areas, the scrolling and the
+  background ([Decision 27](docs/development-process.md#decision-27-screen-template-and-header)).
 - Every interactive element gets a `role`, an accessible name (its visible text or `aria-label`) and a
   `testID` ([Decision 10](docs/development-process.md#decision-10-accessibility)).
 - Touch targets are at least 44 × 44 points. Small text links get a larger touch area through `hitSlop`,

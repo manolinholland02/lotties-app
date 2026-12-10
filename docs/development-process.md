@@ -42,6 +42,7 @@ coding agent) and the
 | [24. Storage and consent details](#decision-24-storage-and-consent-details) | Each consent choice is its own entry, kept on this phone only; saves run one at a time, and a no is saved before the cycle data is deleted. | In effect |
 | [25. Onboarding answers and periods](#decision-25-onboarding-answers-and-periods) | A new period from onboarding replaces the earlier one, the newest period is the one that started last, and every test gets an empty SecureStore and a console check. | In effect |
 | [26. Estimates service](#decision-26-estimates-service) | Estimates check consent, then the day, and come from the newest period that has an end date. | In effect |
+| [27. Screen template and header](#decision-27-screen-template-and-header) | Every screen is built in Figma's screen template, with Figma's header on both platforms and dark status bar icons. | In effect |
 
 ## How we work
 
@@ -420,6 +421,53 @@ word; never or always showing the year; writing "op" and "t/m" in the code.
 `src/i18n/nl.ts`, and every screen that shows a date: the calendar, the week strip, the circle, the
 Cycle day and Ovulation cards, and the Home texts.
 - **Status:** In effect
+
+#### Decision 27: Screen template and header
+
+- **Decision:** every screen is built in `ScreenTemplate`, and the screens reached from Profile get
+`ScreenHeader`:
+  - the template fills the screen with `Layout/container`, the light blue that every screen in Figma
+  uses, and pads it with the phone's safe areas from `useSafeAreaInsets()`. The bottom inset goes under
+  the scrolling content;
+  - the content scrolls only when it's taller than the screen, without bouncing on iOS when it fits;
+  - the header stays above the scrolling content, unless it's taller than a quarter of the screen, as
+  with very large text. Then it scrolls along;
+  - the header is Figma's Stacked layout on both platforms, instead of each platform's native header.
+  The first navigator hides its own header (`headerShown: false`);
+  - `BackButton` is Figma's "Back button", with its text as a prop: "Terug" (Back) in the header and
+  "Vorige" (Previous) on the onboarding questions. Figma gives it no pressed state, so while pressed its
+  text takes `Text/abstract pressed`;
+  - the status bar is the phone's own, with dark icons on every screen
+  ([NF-006](requirements.md#nf-006)). What only a real app build can keep light is
+  [#59](https://github.com/manolinholland02/lotties-app/issues/59);
+  - until the Welcome screen, the start route shows the empty template.
+- **Why:** with one template, every screen handles the notch, the home bar, scrolling and the background
+the same way. Figma's Screen template is white, but every screen sets it to the container colour. The
+safe-area insets work the same on iOS and Android, also under our own header, while
+`contentInsetAdjustmentBehavior`, which the expo-native-ui skill advises, only exists on iOS and is
+meant for native headers. Figma keeps the header fixed above a frame that scrolls on its own, but with
+the largest text the header could take half the screen, so then it scrolls along
+([Decision 10](#decision-10-accessibility)). [Decision 13](#decision-13-design-system) has the code
+follow Figma on both platforms. Native headers would show the previous screen's name or only an arrow
+instead of "Terug", differ between iOS and Android, animate their large titles, and be harder to test;
+`@expo/ui`'s native buttons would also be a new package. Building the Back button once follows the rule
+for Figma components in `AGENTS.md`. With `style="auto"`, a phone in dark mode would draw white status
+bar icons on the light screens. The empty template on the start route lets the status bar be checked
+on a phone.
+- **Instead of:** native Stack headers and `@expo/ui` buttons, as the expo-native-ui, expo-router and
+expo-ui skills advise; `contentInsetAdjustmentBehavior="automatic"`; a header that always stays fixed,
+or always scrolls along; a back button inside the header, built again for the onboarding;
+`expo-system-ui` now; `style="auto"` for the status bar.
+- **Based on:** [NF-006 Dark mode](requirements.md#nf-006);
+[Decision 4](#decision-4-requirements-over-design), [Decision 10](#decision-10-accessibility) and
+[Decision 13](#decision-13-design-system); the Figma components "Screen template", "Screen header" and
+"Back button", and the frames Privacy and Over Lotties; the answers settled with Manol in
+[#16](https://github.com/manolinholland02/lotties-app/issues/16).
+- **Affects:** `src/components`, `src/app/_layout.tsx`, `src/app/index.tsx`, every screen, the
+onboarding controls, and the first navigator.
+- **Status:** In effect
+- **Revisit when:** the first screen with a header can be checked on a phone at the largest text size,
+or the first real app build arrives ([#59](https://github.com/manolinholland02/lotties-app/issues/59)).
 
 ### Code quality: how it's built
 
