@@ -1,4 +1,4 @@
-import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { BackButton } from '@/components/BackButton';
 import { colors } from '@/theme';
@@ -16,11 +16,16 @@ describe('BackButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('has a touch area of at least 44 points high, without looking bigger', async () => {
+  it('grows its touch area to 44 points high, without looking bigger', async () => {
     await render(<BackButton label="Terug" onPress={jest.fn()} />);
-    const { hitSlop } = screen.getByRole('button', { name: 'Terug' }).props;
-    // Figma's button is 25 points high.
-    expect(25 + hitSlop.top + hitSlop.bottom).toBeGreaterThanOrEqual(44);
+    // Figma's button is 90 × 25 points: it needs 19 more points, half above and half below.
+    await fireEvent.layout(screen.getByRole('button', { name: 'Terug' }), { width: 90, height: 25 });
+    expect(screen.getByRole('button', { name: 'Terug' }).props.hitSlop).toEqual({
+      top: 9.5,
+      bottom: 9.5,
+      left: 0,
+      right: 0,
+    });
   });
 
   it('hides its arrow from screen readers', async () => {

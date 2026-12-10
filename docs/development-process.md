@@ -43,6 +43,7 @@ coding agent) and the
 | [25. Onboarding answers and periods](#decision-25-onboarding-answers-and-periods) | A new period from onboarding replaces the earlier one, the newest period is the one that started last, and every test gets an empty SecureStore and a console check. | In effect |
 | [26. Estimates service](#decision-26-estimates-service) | Estimates check consent, then the day, and come from the newest period that has an end date. | In effect |
 | [27. Screen template and header](#decision-27-screen-template-and-header) | Every screen is built in Figma's screen template, with Figma's header on both platforms and dark status bar icons. | In effect |
+| [28. Button and Text link](#decision-28-button-and-text-link) | Buttons and text links follow Figma's states, each text link is a link or a button by what it does, and touch areas are measured to reach 44 × 44. | In effect |
 
 ## How we work
 
@@ -468,6 +469,45 @@ onboarding controls, and the first navigator.
 - **Status:** In effect
 - **Revisit when:** the first screen with a header can be checked on a phone at the largest text size,
 or the first real app build arrives ([#59](https://github.com/manolinholland02/lotties-app/issues/59)).
+
+#### Decision 28: Button and Text link
+
+- **Decision:** `Button` and `TextLink` follow Figma's components:
+  - `Button` has Figma's Primary and Secondary types in the Large size: full width, at least 50 points
+  high, and taller when its label wraps. While pressed, it gets Figma's veil (`state.pressed` or
+  `state.pressedOnDark`) and inner shadow (`shadows.pressed`). Disabled, it's grey, screen readers hear
+  that it's disabled, and it doesn't respond. There's no loading state: a screen that saves disables its
+  button meanwhile;
+  - `TextLink` has Figma's five types, each with its own text style and colour. While pressed, pink and
+  grey links turn a shade deeper, and black and teal links fade to 60% and 75%;
+  - a text link's role is a required prop: "link" when it opens another page or website, and "button"
+  when it does something on the screen;
+  - `useTouchArea` measures a control and gives its `hitSlop` what's missing to reach 44 × 44 points.
+  `TextLink` and `BackButton` use it;
+  - the props are named `variant`, with Figma's values in lowercase, and both `variant` and `testID` are
+  required. There's no `size` prop until a screen needs the Small button, and no `style` prop for
+  callers.
+- **Why:** [Decision 13](#decision-13-design-system) has the code follow Figma. The faded pressed and
+disabled looks of the expo-design-system skill don't match the design, a faded coral button is harder to
+read, and a loading state would be a new design element. Every pressed state keeps a contrast above
+4.5: Figma checks this, and the lowest, a pressed Primary button, is 4.81. Screen readers say "link" or
+"button" after the name, so users know whether a page opens or something happens on the screen, and a
+required prop makes every screen choose. A measured `hitSlop` stays right at every text size, smaller
+ones included, and for every label, where fixed numbers would fall short
+([Decision 10](#decision-10-accessibility)). A required `testID` turns the rule that every control has one
+into a check when the code compiles.
+- **Instead of:** fading for pressed and disabled, and a loading state, as the expo-design-system skill
+advises; always "link", or a role that follows the type; a fixed `hitSlop` per type; a default variant;
+a `style` prop for callers.
+- **Based on:** [Decision 10](#decision-10-accessibility), [Decision 13](#decision-13-design-system) and
+[Decision 27](#decision-27-screen-template-and-header); the Figma components "Button" and "Text link",
+with their descriptions; WCAG 2.2 success criteria 1.4.3 (Contrast), 2.5.8 (Target size) and 4.1.2
+(Name, role, value); the answers settled with Manol in
+[#17](https://github.com/manolinholland02/lotties-app/issues/17).
+- **Affects:** `src/components`, `src/theme/shadows.ts`, `src/theme/contrast.ts`, and every screen with
+a button or a text link.
+- **Status:** In effect
+- **Revisit when:** a screen needs the Small button, or a loading state.
 
 ### Code quality: how it's built
 

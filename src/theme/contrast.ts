@@ -38,4 +38,9 @@ export const textOnBackground = [
   { text: colors.primary.white, background: colors.primary.main },
   { text: colors.primary.black, background: colors.layout.container },
   { text: colors.primary.black, background: colors.primary.white },
+  // The pressed colours of the text links and the back button (Decision 28). The pressed button's veil
+  // and the faded links are see-through, so they can't be checked here.
+  { text: colors.text.linkPressed, background: colors.layout.container },
+  { text: colors.text.linkPressed, background: colors.primary.white },
+  { text: colors.text.abstractPressed, background: colors.layout.container },
 ];
