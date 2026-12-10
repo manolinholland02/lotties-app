@@ -36,6 +36,7 @@ coding agent) and the
 | [18. Repository rules](#decision-18-repository-rules) | `main` only changes through checked pull requests, adapted to a one-person team. | In effect |
 | [19. AI agent](#decision-19-ai-agent) | Claude Code follows written rules and asks before installing, pushing or merging. | In effect |
 | [20. Feedback](#decision-20-feedback) | The teacher reviews new work every other week with a simple verdict: approved or needs refinement. | In effect |
+| [21. Tests in Dutch time](#decision-21-tests-in-dutch-time) | Every Jest test runs in Dutch time, set once before Jest starts any test file. | In effect |
 
 ## How we work
 
@@ -449,6 +450,31 @@ tests).
 - **Affects:** `__tests__/` and `.github/workflows/ci.yml`.
 - **Status:** In effect
 - **Revisit when:** the first end-to-end test is added, which settles Playwright or Maestro.
+
+#### Decision 21: Tests in Dutch time
+
+- **Decision:** every Jest test (the unit and component tests) runs in Dutch time (`Europe/Amsterdam`).
+Jest's `globalSetup` file, `jest.globalSetup.js`, runs in Jest's main process and sets the time zone once,
+before Jest starts any test file, unless the `TZ` environment variable is already set (for example
+`TZ=UTC npm test`). Test files never set the time zone themselves.
+- **Why:** the app counts in the user's local calendar days, and its users are in the Netherlands, where
+the clocks change on the last Sunday of March and of October. Date code can go wrong around those
+nights, and a test only catches such a mistake in a time zone with clock changes. CI runs in UTC, which
+has none. Setting the zone inside a test file has no effect, because Jest gives each test file its own
+copy of `process.env`. So the clock-change test added in
+[#49](https://github.com/manolinholland02/lotties-app/pull/49) could never fail in CI: with the day
+counting broken on purpose, it still passed under `TZ=UTC`
+([#50](https://github.com/manolinholland02/lotties-app/issues/50)).
+- **Instead of:** setting the zone inside test files or in Jest's `setupFiles`, which run inside each test
+file's sandbox and have no effect; or `TZ=Europe/Amsterdam` in the `test` script, which a plain
+`npx jest` or an editor's test runner skips, and which Windows' `cmd.exe` can't run.
+- **Based on:** the finding in [#50](https://github.com/manolinholland02/lotties-app/issues/50);
+[Decision 5](#decision-5-dates) and [Decision 17](#decision-17-testing).
+- **Affects:** the Jest configuration in `package.json`, `jest.globalSetup.js`, and every test of dates
+or times.
+- **Status:** In effect
+- **Revisit when:** the first end-to-end test is added. Playwright and Maestro don't run through Jest and
+need their own time zone setting.
 
 ### Development process: how we work
 

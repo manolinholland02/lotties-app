@@ -31,26 +31,11 @@ describe('daysBetween', () => {
     expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2);
   });
 
-  describe('in a time zone with clock changes', () => {
-    const originalTimeZone = process.env.TZ;
-    // CI runs in UTC, which has no clock changes, so run these in Dutch time to show that a clock
-    // change can't move a day.
-    beforeAll(() => {
-      process.env.TZ = 'Europe/Amsterdam';
-    });
-    afterAll(() => {
-      // Assigning undefined would store the text "undefined", so remove the setting instead.
-      if (originalTimeZone === undefined) {
-        delete process.env.TZ;
-      } else {
-        process.env.TZ = originalTimeZone;
-      }
-    });
-
-    it('is not moved by the clocks going forward in March or back in October', () => {
-      // In 2026 the clocks go forward on Sunday 29 March and back on Sunday 25 October.
-      expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
-      expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
-    });
+  // Every test runs in Dutch time (jest.globalSetup.js, Decision 21), where the clocks change twice a
+  // year, so a mistake with local time makes this test fail, in CI too.
+  it('is not moved by the clocks going forward in March or back in October', () => {
+    // In 2026 the clocks go forward on Sunday 29 March and back on Sunday 25 October.
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+    expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
   });
 });
