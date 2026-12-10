@@ -41,6 +41,7 @@ coding agent) and the
 | [23. Calendar method details](#decision-23-calendar-method-details) | The calendar method counts 28-day cycles both ways from the newest period, lets menstruation win, and says when a cycle's start was calculated. | In effect |
 | [24. Storage and consent details](#decision-24-storage-and-consent-details) | Each consent choice is its own entry, kept on this phone only; saves run one at a time, and a no is saved before the cycle data is deleted. | In effect |
 | [25. Onboarding answers and periods](#decision-25-onboarding-answers-and-periods) | A new period from onboarding replaces the earlier one, the newest period is the one that started last, and every test gets an empty SecureStore and a console check. | In effect |
+| [26. Estimates service](#decision-26-estimates-service) | Estimates check consent, then the day, and come from the newest period that has an end date. | In effect |
 
 ## How we work
 
@@ -210,6 +211,37 @@ Home texts.
 - **Status:** In effect
 - **Revisit when:** the backend's prediction service takes over ([Decision 3](#decision-3-estimates)),
 or [#53](https://github.com/manolinholland02/lotties-app/issues/53) decides about old estimates.
+
+#### Decision 26: Estimates service
+
+- **Decision:** `getEstimates(date)`, the app's `GET /api/estimates`, works as follows:
+  - it checks consent first, then the day, then looks for a period. It returns `CONSENT_REQUIRED`,
+  `VALIDATION_FAILED` for a day that doesn't exist, `NO_PERIOD_DATA`, or the estimate;
+  - the estimate comes from the newest period with an end date, and without one it returns
+  `NO_PERIOD_DATA`. In the MVP every period has an end date, so that's always the newest period;
+  - any day that exists is accepted, also one before the period or far ahead;
+  - the rule for the day is `validateEstimateDate` in `src/domain/validation.ts`, next to the other rules
+  of the contract;
+  - the endpoint line of the [API contract](api-contract.md#endpoints) lists the
+  `400 VALIDATION_FAILED` that its validation rules already gave the estimates (version 1.4).
+- **Why:** every health-data function checks consent first, and a day that doesn't exist is a mistake
+in the call, whatever is stored. The calculation needs both days of a period
+([Decision 23](#decision-23-calendar-method-details)), and only a period from logging can lack an end
+date. Using the period before it keeps Home's estimates, instead of breaking Home or asking for a period
+that was already entered. Decision 23 counts cycles both ways, and
+[#53](https://github.com/manolinholland02/lotties-app/issues/53) decides about old periods. One file for
+all the rules keeps them in step with the contract, and the endpoint line and the validation rules
+disagreed, while #15 asks for the check.
+- **Instead of:** `NO_PERIOD_DATA` or an error when the newest period has no end date; looking for a
+period before checking the day; a limit on the days.
+- **Based on:** [Decision 3](#decision-3-estimates) and
+[Decision 23](#decision-23-calendar-method-details); the [API contract](api-contract.md#endpoints);
+the answers settled with Manol in [#15](https://github.com/manolinholland02/lotties-app/issues/15).
+- **Affects:** `src/services/estimates.ts`, `validateEstimateDate` in `src/domain/validation.ts`, the
+API contract, and Home.
+- **Status:** In effect
+- **Revisit when:** logging is built, because an ongoing logged period is skipped until its end is
+entered, or the backend's prediction service takes over ([Decision 3](#decision-3-estimates)).
 
 ### User experience: how it looks and reads
 
