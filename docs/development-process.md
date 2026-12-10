@@ -44,6 +44,7 @@ coding agent) and the
 | [26. Estimates service](#decision-26-estimates-service) | Estimates check consent, then the day, and come from the newest period that has an end date. | In effect |
 | [27. Screen template and header](#decision-27-screen-template-and-header) | Every screen is built in Figma's screen template, with Figma's header on both platforms and dark status bar icons. | In effect |
 | [28. Button and Text link](#decision-28-button-and-text-link) | Buttons and text links follow Figma's states, each text link is a link or a button by what it does, and touch areas are measured to reach 44 × 44. | In effect |
+| [29. Onboarding controls](#decision-29-onboarding-controls) | The questions get Figma's back and next buttons, and a progress bar that screen readers hear as "Vraag 2 van 5", with "Overslaan" under it. | In effect |
 
 ## How we work
 
@@ -508,6 +509,36 @@ with their descriptions; WCAG 2.2 success criteria 1.4.3 (Contrast), 2.5.8 (Targ
 a button or a text link.
 - **Status:** In effect
 - **Revisit when:** a screen needs the Small button, or a loading state.
+
+#### Decision 29: Onboarding controls
+
+- **Decision:** the controls around the onboarding questions follow Figma:
+  - "Vorige" (Previous) is the `BackButton` from the screen header. `NextButton` says "Volgende" (Next)
+  with an arrow: black, or grey and announced as disabled until an answer is chosen;
+  - Figma gives the Next button no pressed state, so it fades to 60% while pressed, like Figma's black
+  text links;
+  - `OnboardingProgressBar` fills from 20% at question 1 to 100% at question 5. Screen readers hear the
+  question, such as "Vraag 2 van 5" (Question 2 of 5), through `aria-valuetext`, with the position from
+  0 to 5 and no extra label;
+  - "Overslaan" (Skip) is part of the progress bar, as in Figma: a Subtle text link with the role
+  "button";
+  - the components hold their own fixed texts, and there's no component for the bottom row: the question
+  screen lays out "Vorige" and "Volgende".
+- **Why:** [Decision 13](#decision-13-design-system) has the code follow Figma, and Figma's progress bar
+contains the "Overslaan" link. Without pressed feedback, a tap seems to do nothing until the next screen
+opens. Fading follows Figma's own rule for black text, and keeps a contrast of 5.54. The words "Vraag 2
+van 5" tell more than a percentage, and already say what the bar is. Figma places "Vorige" and
+"Volgende" as two separate components.
+- **Instead of:** no pressed look for "Volgende"; a percentage for screen readers, or a label such as
+"Voortgang" (Progress); "Overslaan" placed by each screen; a component for the bottom row; a text prop
+on `NextButton`.
+- **Based on:** [Decision 6](#decision-6-skipping), [Decision 10](#decision-10-accessibility),
+[Decision 13](#decision-13-design-system) and [Decision 28](#decision-28-button-and-text-link); the
+Figma components "Back button", "Next button" and "Onboarding progress bar", with their descriptions,
+and the question frames; the answers settled with Manol in
+[#18](https://github.com/manolinholland02/lotties-app/issues/18).
+- **Affects:** `src/components`, the question screens, and connecting the questions.
+- **Status:** In effect
 
 ### Code quality: how it's built
 
