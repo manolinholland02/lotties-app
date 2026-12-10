@@ -1,7 +1,9 @@
 # API contract
 
-Version 1.1 · 2026-12-03 (1.1: the longest period now follows
-[Decision 8](development-process.md#decision-8-ongoing-period): `endDate` at most 14 days after `startDate`)
+Version 1.2 · 2026-12-10 (1.2: `Estimate` says whether the current cycle's start was calculated,
+following [Decision 23](development-process.md#decision-23-calendar-method-details); 1.1: the longest
+period now follows [Decision 8](development-process.md#decision-8-ongoing-period): `endDate` at most
+14 days after `startDate`)
 
 How the Lotties app exchanges data with its backend. The app builds against this file now, with its data
 stored on the phone. Once the existing backend's specs are available, this file is aligned with them
@@ -206,6 +208,8 @@ type Estimate = {
   phase: CyclePhase;
   cycleLength: number;              // 28 in the MVP
   periodLength: number;             // from the newest period
+  cycleStartIsCalculated: boolean;  // false: the current cycle began with the period the user entered;
+                                    // true: the app calculated when it began (Decision 23)
   currentPeriodEnd: IsoDate | null; // set only while menstruating
   nextPeriodStart: IsoDate;
   nextPeriodEnd: IsoDate;

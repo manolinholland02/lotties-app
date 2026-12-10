@@ -77,6 +77,9 @@ export type Estimate = {
   phase: CyclePhase;
   cycleLength: number; // 28 in the MVP
   periodLength: number; // from the newest period
+  // false: the current cycle began with the period the user entered. true: the app calculated when it
+  // began, after or before that period (Decision 23).
+  cycleStartIsCalculated: boolean;
   currentPeriodEnd: IsoDate | null; // set only during a period
   nextPeriodStart: IsoDate;
   nextPeriodEnd: IsoDate;
