@@ -43,4 +43,6 @@ export const textOnBackground = [
   { text: colors.text.linkPressed, background: colors.layout.container },
   { text: colors.text.linkPressed, background: colors.primary.white },
   { text: colors.text.abstractPressed, background: colors.layout.container },
+  // A picked day's number on the month calendar's period circle (Decision 32).
+  { text: colors.primary.black, background: colors.calendar.menstruation },
 ];
