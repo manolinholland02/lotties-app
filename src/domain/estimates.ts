@@ -1,4 +1,4 @@
-import { addDays, daysBetween, isIsoDate } from './isoDate';
+import { addDays, daysBetween, requireIsoDate } from './isoDate';
 import type { CyclePhase, Estimate, IsoDate } from './types';
 import { maxDaysFromStartToEnd } from './validation';
 
@@ -28,11 +28,7 @@ export type PeriodDates = { startDate: IsoDate; endDate: IsoDate };
 export function calculateEstimate(period: PeriodDates, asOf: IsoDate): Estimate {
   const { startDate, endDate } = period;
   // Saved periods and the day come from the app's own code, so invalid ones are a programming mistake.
-  for (const day of [startDate, endDate, asOf]) {
-    if (!isIsoDate(day)) {
-      throw new Error(`Expected a day like YYYY-MM-DD, got ${day}`);
-    }
-  }
+  [startDate, endDate, asOf].forEach(requireIsoDate);
   const periodLength = daysBetween(startDate, endDate) + 1;
   if (periodLength < 1) {
     throw new Error(`A period can't end before it starts: ${startDate} to ${endDate}`);

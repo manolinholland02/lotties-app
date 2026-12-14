@@ -47,6 +47,7 @@ coding agent) and the
 | [29. Onboarding controls](#decision-29-onboarding-controls) | The questions get Figma's back and next buttons, and a progress bar that screen readers hear as "Vraag 2 van 5", with "Overslaan" under it. | In effect |
 | [30. Answer option and Toggle chip](#decision-30-answer-option-and-toggle-chip) | Answers use Figma's rows and chips, announced as radios or checkboxes, and the question screens decide which answers go together. | In effect |
 | [31. Privacy statement screen](#decision-31-privacy-statement-screen) | The statement is shown as designed (version 1.0), its version comes from the one constant that consent saves, and #64 brings a version that matches the MVP. | In effect |
+| [32. Month calendar](#decision-32-month-calendar) | Picked days get the pink period circle, tapping again fixes a mistake, and the grid's numbers grow up to 200%. | In effect |
 
 ## How we work
 
@@ -615,6 +616,46 @@ screen, and the Privacy screen.
 - **Status:** In effect
 - **Revisit when:** [#64](https://github.com/manolinholland02/lotties-app/issues/64) brings version 1.1,
 or a newer screen takes over the start route.
+
+#### Decision 32: Month calendar
+
+- **Decision:** the month calendar for picking a period works as follows:
+  - each picked day gets Figma's pink period circle, as the last period screens show. #20 asked for the
+  band of the Calendar day component, but that is Figma's purple fertile band;
+  - the first tap picks the first day and the second tap the last day. Tapping again fixes a mistake: the
+  first day tapped twice gives a one-day period, a second tap before the first day starts again from
+  that day, and once both days are picked, a tap starts a new period;
+  - a first day can't be after today. A last day can be after today, but at most 14 days after the first
+  day ([Decision 8](#decision-8-ongoing-period)). Days that can't be picked show in `Text/disabled`, and
+  screen readers hear them as dimmed. That's an exception to the 4.5:1 of
+  [Decision 10](#decision-10-accessibility), which WCAG allows for controls that can't be used
+  (criterion 1.4.3);
+  - the day numbers and the weekday letters grow with the phone's text size up to 200% (WCAG criterion
+  1.4.4), then stop, so seven days always fit across the phone. Everything else keeps growing, and
+  screen readers hear each day's full date. That's an exception to "never fix a text size";
+  - a month shows as many weeks as it needs, 4 to 6, Monday first, with the neighbouring months' days,
+  which follow the same rules. Earlier months always open, and the next month opens only when it has a
+  day that can be picked. The calendar opens on the month of the picked first day, or else today's
+  month;
+  - the rules are pure functions in `src/domain/calendar.ts`. The screen holds the picked period, and the
+  calendar holds the month on show;
+  - after a month arrow, screen readers hear the new month.
+- **Why:** in the app, pink means a period and purple a fertile day, so the fertile band would make a
+period look fertile. Tapping again is the quickest way to fix a wrong tap, without another button. The
+limits are the validation's ([Decision 8](#decision-8-ongoing-period)), so the calendar can't make a
+period that saving refuses. A lighter grey tells a day that can't be picked apart from a neighbouring
+month's day, which can be picked. At 200%, a two-digit number still fits its 44-point cell; beyond it,
+the grid would cut numbers off. Pure rules can be tested day by day, like the estimates.
+- **Instead of:** the purple band, or a new pink band; ignoring taps until "Selectie wissen" (Clear
+selection); `Text/abstract` for days that can't be picked; no limit on the grid's text size, or another
+layout for very large text; a limit on earlier months.
+- **Based on:** [Decision 8](#decision-8-ongoing-period), [Decision 10](#decision-10-accessibility),
+[Decision 13](#decision-13-design-system) and [Decision 22](#decision-22-date-wording); the Figma
+components "Month calendar", "Calendar day" and "Month arrow", and the last period frames; WCAG 2.2
+success criteria 1.4.3 (Contrast) and 1.4.4 (Resize text); the answers settled with Manol in
+[#20](https://github.com/manolinholland02/lotties-app/issues/20).
+- **Affects:** `src/domain/calendar.ts`, the month calendar's components, and the last period screen.
+- **Status:** In effect
 
 ### Code quality: how it's built
 
