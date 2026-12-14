@@ -592,17 +592,19 @@ the answers settled with Manol in [#19](https://github.com/manolinholland02/lott
   - version 1.0 describes the full product, not the MVP.
   [#64](https://github.com/manolinholland02/lotties-app/issues/64) writes a version 1.1 that matches the
   MVP, with the client's text, before real users install the app;
-  - until the consent screen exists, the app opens on the statement, so that it can be checked on a
-  phone. "Terug" (Back) only goes back when there is a screen to go back to.
+  - until the Welcome screen exists, the app opens on the newest finished screen, so that it can be
+  checked on a phone: for now the statement. "Terug" (Back) only goes back when there is a screen to go
+  back to.
 - **Why:** before someone gives consent, the GDPR requires telling them what the app does with their
 data (articles 12 and 13), and the saved version proves which text they saw
 ([Decision 15](#decision-15-consent)). Headings let screen reader users find a section in a long text.
 The client is responsible for the statement, so the code doesn't rewrite it, and #28 keeps a new text
 out of scope. A date without its weekday matches Figma, and keeps every date in one place
-([Decision 22](#decision-22-date-wording)). Until Welcome exists, the start route shows the newest screen
-of the first flow, which Manol builds first to show it early.
+([Decision 22](#decision-22-date-wording)). Until Welcome exists, opening on the newest finished screen
+is how each new screen can be checked on a phone.
 - **Instead of:** writing the MVP's text in #28, or keeping the mismatch without a follow-up; the full
-date with its weekday, or the date written into `nl.ts`; no phone check until the consent screen exists.
+date with its weekday, or the date written into `nl.ts`; no phone check until another screen links to
+the statement.
 - **Based on:** [F-004 Data consent and skipping](requirements.md#f-004);
 [Decision 15](#decision-15-consent), [Decision 22](#decision-22-date-wording) and
 [Decision 27](#decision-27-screen-template-and-header); the Figma frame "Onboarding - Privacy statement";
@@ -612,7 +614,7 @@ GDPR articles 12 and 13; the answers settled with Manol in
 screen, and the Privacy screen.
 - **Status:** In effect
 - **Revisit when:** [#64](https://github.com/manolinholland02/lotties-app/issues/64) brings version 1.1,
-or the consent screen takes over the start route.
+or a newer screen takes over the start route.
 
 ### Code quality: how it's built
 

@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 describe('app routes', () => {
-  it('opens on the privacy statement, until the consent screen exists (#38)', async () => {
+  it('opens on the privacy statement, the newest finished screen until Welcome (#39)', async () => {
     await renderRouter('./src/app');
 
     // The start route sends the app on to the statement's route.
