@@ -1,9 +1,12 @@
 import {
   addDays,
+  addMonths,
   dateParts,
   daysBetween,
+  firstOfMonth,
   isIsoDate,
   localIsoDate,
+  requireIsoDate,
   weekdayIndex,
 } from '@/domain/isoDate';
 
@@ -75,6 +78,38 @@ describe('addDays', () => {
 
   it('undoes daysBetween', () => {
     expect(addDays('2026-11-02', daysBetween('2026-11-02', '2027-03-15'))).toBe('2027-03-15');
+  });
+});
+
+describe('requireIsoDate', () => {
+  it('returns a real day as it is', () => {
+    expect(requireIsoDate('2028-02-29')).toBe('2028-02-29');
+  });
+
+  it.each(['2026-02-29', '10-12-2026', ''])('refuses %j', (value) => {
+    expect(() => requireIsoDate(value)).toThrow(`Expected a day like YYYY-MM-DD, got ${value}`);
+  });
+});
+
+describe('firstOfMonth', () => {
+  it.each([
+    ['2025-10-21', '2025-10-01'],
+    ['2025-10-01', '2025-10-01'],
+    ['2028-02-29', '2028-02-01'],
+  ])('gives the first day of the month of %s', (day, first) => {
+    expect(firstOfMonth(day)).toBe(first);
+  });
+});
+
+describe('addMonths', () => {
+  it.each([
+    ['2025-10-01', 1, '2025-11-01'],
+    ['2025-12-01', 1, '2026-01-01'],
+    ['2026-01-01', -1, '2025-12-01'],
+    ['2026-03-01', -13, '2025-02-01'],
+    ['2025-10-21', 0, '2025-10-01'],
+  ] as const)('moves %s by %i months to %s, always on the first day', (month, months, moved) => {
+    expect(addMonths(month, months)).toBe(moved);
   });
 });
 

@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 
-import { dateParts, daysBetween, isIsoDate, weekdayIndex } from './isoDate';
+import { dateParts, daysBetween, requireIsoDate, weekdayIndex } from './isoDate';
 import type { IsoDate } from './types';
 
 // The one place that writes dates (Decisions 5 and 22). Every function gets the day it describes as an
@@ -52,7 +52,7 @@ export type DayWording =
 // An upcoming day as Decision 5 words it: 'vandaag', 'morgen', a weekday for 2 to 6 days ahead, and the
 // weekday and date for 7 or more days ahead. A day before today gets its full date (Decision 22).
 export function describeDay(day: IsoDate, today: IsoDate): DayWording {
-  const daysAhead = daysBetween(checked(today), checked(day));
+  const daysAhead = daysBetween(requireIsoDate(today), requireIsoDate(day));
   const date = fullDate(day, today);
   const spokenInSentence = t('date.on', { day: date.words });
 
@@ -95,8 +95,8 @@ export function describeDate(
   day: IsoDate,
   today: IsoDate,
 ): { words: string; short: string; spoken: string } {
-  checked(today);
-  const { words, short } = fullDate(checked(day), today);
+  requireIsoDate(today);
+  const { words, short } = fullDate(requireIsoDate(day), today);
   return { words, short, spoken: words };
 }
 
@@ -106,7 +106,7 @@ export function describeDateWithoutWeekday(
   day: IsoDate,
   today: IsoDate,
 ): { words: string; spoken: string } {
-  const withYear = dateParts(checked(day)).year < dateParts(checked(today)).year;
+  const withYear = dateParts(requireIsoDate(day)).year < dateParts(requireIsoDate(today)).year;
   const words = dayMonth(day, 'name', withYear);
   return { words, spoken: words };
 }
@@ -118,12 +118,12 @@ export function describePeriod(
   end: IsoDate,
   today: IsoDate,
 ): { words: string; spoken: string } {
-  if (daysBetween(checked(start), checked(end)) < 0) {
+  if (daysBetween(requireIsoDate(start), requireIsoDate(end)) < 0) {
     throw new Error(`A period can't end before it starts: ${start} to ${end}`);
   }
   const first = dateParts(start);
   const last = dateParts(end);
-  const withYear = last.year < dateParts(checked(today)).year;
+  const withYear = last.year < dateParts(requireIsoDate(today)).year;
   const endWords = dayMonth(end, 'short', withYear);
   const endSpoken = dayMonth(end, 'name', withYear);
   if (start === end) {
@@ -148,13 +148,13 @@ export function weekdayLabels(): { label: string; spoken: string }[] {
 
 // The title of a month in the calendar, always with its year: 'oktober 2025'.
 export function monthTitle(day: IsoDate): string {
-  const { year, month } = dateParts(checked(day));
+  const { year, month } = dateParts(requireIsoDate(day));
   return t('date.monthTitle', { month: t(months[month - 1].name), year });
 }
 
 // The number of a day in the calendar and the week strip: '5', not '05'.
 export function dayNumber(day: IsoDate): string {
-  return String(dateParts(checked(day)).day);
+  return String(dateParts(requireIsoDate(day)).day);
 }
 
 // Gives a date that stands on its own a capital: 'vandaag' becomes 'Vandaag', 'ma' becomes 'Ma'.
@@ -187,12 +187,4 @@ function dayMonth(day: IsoDate, length: Length, withYear: boolean): string {
   return withYear
     ? t('date.dayMonthYear', { day: dayOfMonth, month: monthWord, year })
     : t('date.dayMonth', { day: dayOfMonth, month: monthWord });
-}
-
-// Dates come from the app's own code, so an invalid one is a programming mistake: fail loudly.
-function checked(day: IsoDate): IsoDate {
-  if (!isIsoDate(day)) {
-    throw new Error(`Expected a day like YYYY-MM-DD, got ${day}`);
-  }
-  return day;
 }

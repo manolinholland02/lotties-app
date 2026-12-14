@@ -42,6 +42,29 @@ export function weekdayIndex(date: IsoDate): number {
   return (new Date(utcMidnight(date)).getUTCDay() + 6) % 7;
 }
 
+// Dates come from the app's own code, so a day that isn't real is a programming mistake: fail loudly.
+// Returns the day, so it can check a value where it's used.
+export function requireIsoDate(day: IsoDate): IsoDate {
+  if (!isIsoDate(day)) {
+    throw new Error(`Expected a day like YYYY-MM-DD, got ${day}`);
+  }
+  return day;
+}
+
+// The first day of the month a day is in: '2025-10-21' gives '2025-10-01'.
+export function firstOfMonth(day: IsoDate): IsoDate {
+  const { year, month } = dateParts(day);
+  return formatIsoDate(year, month, 1);
+}
+
+// The first day of the month a number of months later, or earlier for a negative number. Like addDays, it
+// counts in UTC: Date.UTC rolls a month past December into the next year, and one before January back.
+export function addMonths(month: IsoDate, months: number): IsoDate {
+  const { year, month: monthNumber } = dateParts(month);
+  const moved = new Date(Date.UTC(year, monthNumber - 1 + months, 1));
+  return formatIsoDate(moved.getUTCFullYear(), moved.getUTCMonth() + 1, 1);
+}
+
 // Today's date on the phone: the local year, month and day of now. This is the only place that turns
 // the clock into a day (Decision 22). toISOString() would be wrong here: it works in UTC, so just after
 // midnight in the Netherlands it still gives yesterday's date.
