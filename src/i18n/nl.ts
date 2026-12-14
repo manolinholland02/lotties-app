@@ -107,4 +107,8 @@ export const nl = {
   'privacyStatement.under16Body':
     'Dan moet je ouder of verzorger toestemming geven voor het gebruik van je cyclusgegevens.',
   'privacyStatement.version': 'Versie {version} · {date}',
+
+  // The month calendar (Decision 32): the names of its arrows. Its title and weekdays come from 'date.*'.
+  'calendar.previousMonth': 'Vorige maand',
+  'calendar.nextMonth': 'Volgende maand',
 } satisfies Record<string, string>;

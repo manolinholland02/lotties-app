@@ -2,18 +2,26 @@
 import { userEvent } from '@testing-library/react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 
-describe('app routes', () => {
-  it('opens on the privacy statement, the newest finished screen until Welcome (#39)', async () => {
-    await renderRouter('./src/app');
+import { capitalize, monthTitle } from '@/domain/dateWording';
+import { localIsoDate } from '@/domain/isoDate';
 
-    // The start route sends the app on to the statement's route.
-    expect(screen).toHavePathname('/privacy-statement');
-    expect(screen).toHaveSegments(['privacy-statement']);
-    expect(screen.getByRole('heading', { name: 'Privacyverklaring' })).toBeOnTheScreen();
+describe('app routes', () => {
+  it('opens on the month calendar until the last period screen (#36), and keeps what is picked', async () => {
+    await renderRouter('./src/app');
+    // The route reads the phone's clock, so the test does too.
+    const today = localIsoDate(new Date());
+
+    expect(screen).toHavePathname('/');
+    expect(screen.getByRole('heading', { name: capitalize(monthTitle(today)) })).toBeOnTheScreen();
+    expect(screen.getByTestId(`calendar-day-${today}-today`)).toBeOnTheScreen();
+
+    await userEvent.setup().press(screen.getByTestId(`calendar-day-${today}`));
+    expect(screen.getByTestId(`calendar-day-${today}`)).toBeSelected();
   });
 
-  it('leaves the statement\'s "Terug" without effect while there is no screen before it', async () => {
-    await renderRouter('./src/app');
+  it('shows the privacy statement at its route, where "Terug" has no effect without a screen before it', async () => {
+    await renderRouter('./src/app', { initialUrl: '/privacy-statement' });
+    expect(screen.getByRole('heading', { name: 'Privacyverklaring' })).toBeOnTheScreen();
 
     // Going back without a screen to go back to would write an error to the console, which fails the
     // test (jest.setup.ts).

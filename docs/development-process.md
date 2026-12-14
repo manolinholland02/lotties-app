@@ -48,6 +48,7 @@ coding agent) and the
 | [30. Answer option and Toggle chip](#decision-30-answer-option-and-toggle-chip) | Answers use Figma's rows and chips, announced as radios or checkboxes, and the question screens decide which answers go together. | In effect |
 | [31. Privacy statement screen](#decision-31-privacy-statement-screen) | The statement is shown as designed (version 1.0), its version comes from the one constant that consent saves, and #64 brings a version that matches the MVP. | In effect |
 | [32. Month calendar](#decision-32-month-calendar) | Picked days get the pink period circle, tapping again fixes a mistake, and the grid's numbers grow up to 200%. | In effect |
+| [33. Month calendar layout](#decision-33-month-calendar-layout) | The calendar's days are 44 points wide where they fit and get narrower rather than cut off, and the app opens on the calendar until the last period screen exists. | In effect |
 
 ## How we work
 
@@ -656,6 +657,43 @@ success criteria 1.4.3 (Contrast) and 1.4.4 (Resize text); the answers settled w
 [#20](https://github.com/manolinholland02/lotties-app/issues/20).
 - **Affects:** `src/domain/calendar.ts`, the month calendar's components, and the last period screen.
 - **Status:** In effect
+
+#### Decision 33: Month calendar layout
+
+- **Decision:** the month calendar fits every phone, and the app opens on it until the last period screen
+exists:
+  - the days are 44 points wide, as in Figma, and centred in the card. In Figma's frame, the card's sides
+  are what's left of its 353 points (22 and 23); here they are what's left too, and at least 4 points.
+  So seven 44-point days fit a card of 316 points: a phone from 356 points wide, with the last period
+  screen's 20-point margins;
+  - on a narrower phone, the seven days share the card's width and get narrower, rather than the week
+  being cut off. Display Zoom on an iPhone can make the screen 320 points wide: a day is then about
+  39 points wide and still 50 high. That's an exception to the 44 × 44 points of
+  [Decision 10](#decision-10-accessibility), only on phones narrower than 356 points;
+  - Figma's 6 points between the header, the weekdays and the weeks become 8, and the month arrow's
+  corners 10 instead of 6: the nearest steps of the theme's scales. The arrow's chevron is the `Icon`'s
+  small size, 16 points instead of 14;
+  - until the last period screen ([#36](https://github.com/manolinholland02/lotties-app/issues/36)), the
+  app opens on the month calendar on its own, so picking a period can be tried on a phone. That
+  follows [Decision 31](#decision-31-privacy-statement-screen): until Welcome exists, the start route
+  shows the newest finished part, which was the privacy statement. The picked period isn't saved.
+- **Why:** WCAG 2.2 requires content to fit a width of 320 points without scrolling sideways
+(criterion 1.4.10). A day that's cut off can't be picked at all, while a narrower day can, and stays
+above the 24 points WCAG requires (criterion 2.5.8). Display Zoom and Android's larger display sizes are
+accessibility settings, so the people who use them need the calendar to work most. The theme's scale
+would round the card's sides to 24, which makes the card wider than Figma's own frame.
+- **Instead of:** days of a fixed 44 points, which a narrow phone cuts off; sides of 24 points; margins
+that shrink on narrow phones, so the card touches the screen's edges; waiting for #36 to try the
+calendar on a phone.
+- **Based on:** [Decision 10](#decision-10-accessibility), [Decision 13](#decision-13-design-system),
+[Decision 31](#decision-31-privacy-statement-screen) and [Decision 32](#decision-32-month-calendar); WCAG
+2.2 success criteria 1.4.10 (Reflow) and 2.5.8 (Target size (Minimum)); the Figma component "Month
+calendar" and the last period frames.
+- **Affects:** `src/components/MonthCalendar.tsx`, `src/components/CalendarDay.tsx`, the start route,
+and the last period screen.
+- **Status:** In effect
+- **Revisit when:** #36 puts the calendar on the last period screen, or Welcome takes over the start
+route ([#39](https://github.com/manolinholland02/lotties-app/issues/39)).
 
 ### Code quality: how it's built
 
