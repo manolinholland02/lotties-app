@@ -1,7 +1,8 @@
-import { ScreenTemplate } from '@/components/ScreenTemplate';
+import { Redirect } from 'expo-router';
 
-// The first route the app opens. Until the Welcome screen replaces it (#39), it shows the empty screen
-// template, so a phone shows the light background and the dark status bar icons (Decision 27).
+// The first route the app opens. Until the Welcome screen replaces this route (#39), the app opens on the
+// newest finished screen, so that it can be checked on a phone: for now the privacy statement
+// (Decision 31).
 export default function Index() {
-  return <ScreenTemplate />;
+  return <Redirect href="/privacy-statement" />;
 }

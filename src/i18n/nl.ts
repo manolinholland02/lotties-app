@@ -73,4 +73,38 @@ export const nl = {
   'onboarding.next': 'Volgende',
   'onboarding.skip': 'Overslaan',
   'onboarding.progress': 'Vraag {step} van {total}',
+
+  // The privacy statement (Decision 31): version 1.0, exactly as in Figma. A new text needs a new
+  // version in src/domain/privacyStatement.ts (Decision 15). {date} is a date such as '1 november 2025'.
+  'privacyStatement.title': 'Privacyverklaring',
+  'privacyStatement.intro':
+    'Hier lees je welke gegevens Lotties gebruikt, waarvoor, en wat je rechten zijn.',
+  'privacyStatement.whoTitle': 'Wie zijn wij?',
+  'privacyStatement.whoBody':
+    'Lotties is een app van Underwear Innovations B.V. Wij zijn verantwoordelijk voor je gegevens. Vragen over je privacy? Mail naar privacy@lottiesperiod.com.',
+  'privacyStatement.dataTitle': 'Welke gegevens gebruiken we?',
+  'privacyStatement.dataBody':
+    'Voor je account: je naam en e-mailadres. Alleen als je toestemming geeft, ook je cyclus- en gezondheidsgegevens: je menstruatie, je antwoorden op de vragen (bijvoorbeeld over anticonceptie, klachten en aandoeningen) en wat je logt.',
+  'privacyStatement.purposeTitle': 'Waarvoor?',
+  'privacyStatement.purposeBody':
+    'Om je account te laten werken, je cyclus bij te houden en je schattingen en inzichten te tonen. Voor iets anders vragen we je eerst apart toestemming.',
+  'privacyStatement.groundsTitle': 'Op welke grond?',
+  'privacyStatement.groundsBody':
+    'Je cyclus- en gezondheidsgegevens gebruiken we alleen met je uitdrukkelijke toestemming (AVG artikel 9 lid 2 sub a). Je naam en e-mailadres hebben we nodig voor je account (AVG artikel 6 lid 1 sub b).',
+  'privacyStatement.estimatesTitle': 'Hoe maken we schattingen?',
+  'privacyStatement.estimatesBody':
+    'De app berekent ze automatisch op basis van je cyclus. Het zijn schattingen: geen medisch advies en geen anticonceptie.',
+  'privacyStatement.retentionTitle': 'Hoe lang bewaren we je gegevens?',
+  'privacyStatement.retentionBody':
+    'Zolang je de app gebruikt. Trek je je toestemming in, dan verwijderen we je cyclusgegevens binnen 30 dagen. Verwijder je je account, dan verwijderen we al je gegevens.',
+  'privacyStatement.sharingTitle': 'Met wie delen we je gegevens?',
+  'privacyStatement.sharingBody':
+    'We verkopen je gegevens niet en delen ze niet met adverteerders. Alleen onze hostingpartij bewaart ze voor ons, versleuteld en in de EU.',
+  'privacyStatement.rightsTitle': 'Wat zijn je rechten?',
+  'privacyStatement.rightsBody':
+    'Je mag je gegevens inzien, laten verbeteren, downloaden en laten verwijderen. Je kunt je toestemming altijd intrekken in Profiel › Privacy. Ben je het niet eens met hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.',
+  'privacyStatement.under16Title': 'Ben je jonger dan 16?',
+  'privacyStatement.under16Body':
+    'Dan moet je ouder of verzorger toestemming geven voor het gebruik van je cyclusgegevens.',
+  'privacyStatement.version': 'Versie {version} · {date}',
 } satisfies Record<string, string>;
